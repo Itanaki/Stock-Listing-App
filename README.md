@@ -1,70 +1,152 @@
-# Getting Started with Create React App
+# Stock Listing App
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A full-stack stock listing application with user authentication built using React.js for the frontend and Node.js/Express for the backend.
 
-## Available Scripts
+## Project Structure
 
-In the project directory, you can run:
+```
+stock-listing-app/
+├── backend/
+│   ├── data/
+│   │   └── users.json          # Local JSON database
+│   ├── routes/
+│   │   └── userRoutes.js       # User API routes
+│   ├── utils/
+│   │   └── fileDb.js           # File-based database utilities
+│   ├── server.js               # Express server
+│   └── package.json
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/         # React components
+│   │   ├── context/            # React Context (AuthContext)
+│   │   ├── pages/              # Page components
+│   │   ├── services/           # API services
+│   │   ├── App.js
+│   │   └── index.js
+│   └── package.json
+│
+└── README.md
+```
 
-### `npm start`
+## Tech Stack
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+### Frontend
+- **React.js** - UI library
+- **React Router** - Routing
+- **React Bootstrap** - UI components
+- **Context API** - State management
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+### Backend
+- **Node.js** - Runtime environment
+- **Express.js** - Web framework
+- **CORS** - Cross-origin resource sharing
+- **JSON file** - Local data storage
 
-### `npm test`
+## Features
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- ✅ User Registration
+- ✅ User Login/Logout
+- ✅ Protected Routes
+- ✅ Stock Listing
+- ✅ Favorites Management
+- ✅ Responsive Design
 
-### `npm run build`
+## Installation & Setup
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### Prerequisites
+- Node.js (v14 or higher)
+- npm or yarn
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### Backend Setup
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+1. Navigate to backend directory:
+```bash
+cd backend
+```
 
-### `npm run eject`
+2. Install dependencies:
+```bash
+npm install
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+3. Start the backend server:
+```bash
+npm run dev
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+The backend server will run on `http://localhost:5000`
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+### Frontend Setup
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+1. Open a new terminal and navigate to frontend directory:
+```bash
+cd frontend
+```
 
-## Learn More
+2. Install dependencies:
+```bash
+npm install
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+3. Start the React development server:
+```bash
+npm start
+```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+The frontend will run on `http://localhost:3000`
 
-### Code Splitting
+## API Endpoints
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+### User Routes
 
-### Analyzing the Bundle Size
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/users/register` | Register a new user |
+| POST | `/api/users/login` | Login user |
+| GET | `/api/users` | Get all users |
+| GET | `/api/users/:id` | Get user by ID |
+| PUT | `/api/users/:id` | Update user |
+| DELETE | `/api/users/:id` | Delete user |
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## Usage
 
-### Making a Progressive Web App
+1. **Start both servers** (backend and frontend)
+2. **Open your browser** and go to `http://localhost:3000`
+3. **Register** a new account or **login** with existing credentials
+4. **Browse stocks** and add favorites
+5. **View your favorites** in the Favorites page
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+## Default User
 
-### Advanced Configuration
+The database comes with a default user:
+- **Email:** rahul@gmail.com
+- **Password:** password123
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+## Flow Diagram
 
-### Deployment
+```
+React UI
+   ↓
+Express Controller
+   ↓
+File-based DB (users.json)
+   ↓
+Response to UI
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+## Future Enhancements
 
-### `npm run build` fails to minify
+- [ ] Add real stock market API integration
+- [ ] Implement JWT authentication
+- [ ] Add password hashing (bcrypt)
+- [ ] Migrate to MongoDB
+- [ ] Add stock search functionality
+- [ ] Add real-time stock price updates
+- [ ] Add user profile management
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+## License
+
+ISC
+
