@@ -1,0 +1,244 @@
+.App {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #f5f7fa;
+}
+
+/* Hover effect for cards */
+.hover-card {
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.hover-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Stock table styling */
+.stocks-table {
+  font-size: 0.95rem;
+}
+
+.stocks-table thead th {
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  color: #6c757d;
+  letter-spacing: 0.5px;
+}
+
+.stocks-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.stocks-table tbody tr:hover {
+  background-color: #f8f9fa !important;
+}
+
+.stock-row {
+  border-bottom: 1px solid #e9ecef;
+}
+
+.stock-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #e7f3ff;
+  border-radius: 8px;
+}
+
+/* Navigation bar custom styling */
+.navbar {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+.navbar-brand {
+  font-size: 1.4rem;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+/* Footer positioning */
+footer {
+  margin-top: auto;
+}
+
+/* Custom button styling */
+.btn {
+  border-radius: 6px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+/* Card enhancements */
+.card {
+  border-radius: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+/* Badge styling */
+.badge {
+  padding: 0.4em 0.65em;
+  font-weight: 500;
+  border-radius: 6px;
+}
+
+/* Form controls */
+.form-control,
+.form-select {
+  border-radius: 6px;
+  border: 1px solid #dee2e6;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+
+/* Input group styling */
+.input-group-text {
+  border-radius: 6px 0 0 6px;
+  background-color: #fff;
+  border-right: 0;
+}
+
+.input-group .form-control {
+  border-left: 0;
+}
+
+/* Sidebar filters */
+.accordion-button {
+  padding: 0.5rem 0;
+  font-size: 0.9rem;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.accordion-button:not(.collapsed) {
+  color: inherit;
+}
+
+.accordion-body {
+  padding-top: 0.5rem;
+}
+
+.form-check-input:checked {
+  background-color: #0d6efd;
+  border-color: #0d6efd;
+}
+
+/* Stock detail page */
+.stock-detail-page {
+  min-height: calc(100vh - 120px);
+}
+
+.stock-logo-placeholder {
+  width: 60px;
+  height: 60px;
+  background-color: #e7f3ff;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chart-placeholder {
+  min-height: 400px;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e7f3ff 100%);
+}
+
+/* Market movers and related stocks */
+.market-movers-list,
+.related-stocks-list {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.market-movers-list::-webkit-scrollbar,
+.related-stocks-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.market-movers-list::-webkit-scrollbar-thumb,
+.related-stocks-list::-webkit-scrollbar-thumb {
+  background-color: #dee2e6;
+  border-radius: 3px;
+}
+
+.hover-bg:hover {
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  padding: 8px;
+  margin: -8px;
+}
+
+/* Tabs */
+.nav-tabs {
+  border-bottom: 2px solid #e9ecef;
+}
+
+.nav-tabs .nav-link {
+  border: none;
+  color: #6c757d;
+  font-weight: 500;
+  padding: 0.75rem 1rem;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+}
+
+.nav-tabs .nav-link:hover {
+  border-color: transparent;
+  color: #0d6efd;
+}
+
+.nav-tabs .nav-link.active {
+  color: #0d6efd;
+  border-bottom: 2px solid #0d6efd;
+  background: transparent;
+}
+
+/* Responsive adjustments */
+@media (max-width: 991px) {
+  .stock-icon {
+    width: 35px;
+    height: 35px;
+  }
+  
+  .stocks-table {
+    font-size: 0.85rem;
+  }
+}
+
+/* Smooth transitions */
+* {
+  transition: background-color 0.15s ease;
+}
+
+/* Table sortable headers */
+th[style*="cursor: pointer"]:hover {
+  background-color: #e9ecef !important;
+}
+
+/* Success and danger text colors */
+.text-success {
+  color: #198754 !important;
+}
+
+.text-danger {
+  color: #dc3545 !important;
+}
+
+/* Sticky sidebar */
+.sticky-top {
+  position: sticky;
+  z-index: 1020;
+}
+
