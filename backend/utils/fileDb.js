@@ -41,7 +41,7 @@ const getUserByEmail = (email) => {
 const createUser = (userData) => {
   const users = readUsers();
   const newId = users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1;
-  const newUser = { id: newId, ...userData };
+  const newUser = { id: newId, ...userData, favorites: [] };
   users.push(newUser);
   writeUsers(users);
   return newUser;

@@ -89,6 +89,48 @@ export const userAPI = {
     
     return response.json();
   },
+
+  // Get user favorites
+  getFavorites: async (userId) => {
+    const response = await fetch(`${API_BASE_URL}/users/${userId}/favorites`);
+    
+    if (!response.ok) {
+      throw new Error('Failed to fetch favorites');
+    }
+    
+    return response.json();
+  },
+
+  // Add favorite
+  addFavorite: async (userId, symbol) => {
+    const response = await fetch(`${API_BASE_URL}/users/${userId}/favorites`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ symbol }),
+    });
+    
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to add favorite');
+    }
+    
+    return response.json();
+  },
+
+  // Remove favorite
+  removeFavorite: async (userId, symbol) => {
+    const response = await fetch(`${API_BASE_URL}/users/${userId}/favorites/${symbol}`, {
+      method: 'DELETE',
+    });
+    
+    if (!response.ok) {
+      throw new Error('Failed to remove favorite');
+    }
+    
+    return response.json();
+  },
 };
 
 export default userAPI;

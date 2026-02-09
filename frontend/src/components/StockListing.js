@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Container, Row, Col, Form, Card, Button, InputGroup, Table, Accordion } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 // Sample stock data with prices
 const sampleStocks = {
@@ -41,6 +42,7 @@ const sampleStocks = {
 
 const StockListing = ({ favorites = [], toggleFavorite }) => {
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
   const [selectedCountry, setSelectedCountry] = useState('United States');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedFilter, setSelectedFilter] = useState('All');
@@ -309,6 +311,7 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
                               e.stopPropagation();
                               toggleFavorite(stock.symbol);
                             }}
+                            title={!isAuthenticated ? "Please log in to add favorites" : ""}
                           >
                             <i className={`bi bi-star${favorites.includes(stock.symbol) ? '-fill' : ''}`}></i>
                           </Button>

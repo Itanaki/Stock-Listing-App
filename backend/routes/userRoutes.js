@@ -115,4 +115,69 @@ router.delete('/:id', (req, res) => {
   }
 });
 
+// GET user favorites
+router.get('/:id/favorites', (req, res) => {
+  try {
+    const user = getUserById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    res.json({ favorites: user.favorites || [] });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch favorites' });
+  }
+});
+
+// POST add favorite
+router.post('/:id/favorites', (req, res) => {
+  try {
+    const { symbol } = req.body;
+    if (!symbol) {
+      return res.status(400).json({ error: 'Stock symbol is required' });
+    }
+
+    const user = getUserById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    // Initialize favorites array if it doesn't exist
+    if (!user.favorites) {
+      user.favorites = [];
+    }
+
+    // Check if already in favorites
+    if (user.favorites.includes(symbol)) {
+      return res.status(400).json({ error: 'Stock already in favorites' });
+    }
+
+    user.favorites.push(symbol);
+    const updatedUser = updateUser(req.params.id, user);
+    res.json({ favorites: updatedUser.favorites });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to add favorite' });
+  }
+});
+
+// DELETE remove favorite
+router.delete('/:id/favorites/:symbol', (req, res) => {
+  try {
+    const { id, symbol } = req.params;
+    const user = getUserById(id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    if (!user.favorites) {
+      user.favorites = [];
+    }
+
+    user.favorites = user.favorites.filter(fav => fav !== symbol);
+    const updatedUser = updateUser(id, user);
+    res.json({ favorites: updatedUser.favorites });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to remove favorite' });
+  }
+});
+
 module.exports = router;

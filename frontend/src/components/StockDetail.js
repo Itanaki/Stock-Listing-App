@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Container, Row, Col, Card, Badge, Nav, Tab, Button } from 'react-bootstrap';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 // Sample stock details data
 const stockDetailsData = {
@@ -92,6 +93,7 @@ const relatedStocks = [
 const StockDetail = ({ favorites = [], toggleFavorite }) => {
   const { symbol } = useParams();
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
   const [activeTab, setActiveTab] = useState('overview');
   const [showGainers, setShowGainers] = useState(true);
 
@@ -130,6 +132,7 @@ const StockDetail = ({ favorites = [], toggleFavorite }) => {
                   <Button 
                     variant={isFavorite ? "warning" : "outline-warning"} 
                     size="sm"
+                    title={!isAuthenticated ? "Please log in to add favorites" : ""}
                     onClick={() => toggleFavorite(symbol)}
                   >
                     <i className={`bi bi-star${isFavorite ? '-fill' : ''} me-1`}></i>

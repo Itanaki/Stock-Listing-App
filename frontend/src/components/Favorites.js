@@ -1,6 +1,7 @@
 import React from 'react';
 import { Container, Row, Col, Card, Button, Badge, Alert, Table } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 // Import the same stock data from all countries
 const allStocksData = {
@@ -41,6 +42,7 @@ const allStocksData = {
 
 const Favorites = ({ favorites = [], toggleFavorite }) => {
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
 
   // Flatten all stocks into a single array
   const allStocks = Object.values(allStocksData).flat();
@@ -74,121 +76,141 @@ const Favorites = ({ favorites = [], toggleFavorite }) => {
         </Col>
       </Row>
 
-      <Row className="mb-3">
-        <Col>
-          <Alert variant="info" className="d-flex align-items-center">
-            <i className="bi bi-info-circle me-2"></i>
-            <span>
-              You have <strong>{favoriteStocks.length}</strong> stock{favoriteStocks.length !== 1 ? 's' : ''} in your favorites. 
-              {favoriteStocks.length === 0 && ' Start adding stocks from the main listing page!'}
-            </span>
-          </Alert>
-        </Col>
-      </Row>
-
-      {favoriteStocks.length > 0 ? (
-        <Row>
-          <Col>
-            <Card className="shadow-sm border-0">
-              <Card.Body className="p-0">
-                <div className="table-responsive">
-                  <Table hover className="mb-0 stocks-table">
-                    <thead className="bg-light">
-                      <tr>
-                        <th className="border-0 py-3 ps-4">Name</th>
-                        <th className="border-0 py-3 text-end">Price</th>
-                        <th className="border-0 py-3 text-end">Change</th>
-                        <th className="border-0 py-3 text-center">Country</th>
-                        <th className="border-0 py-3 pe-4 text-center">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {favoriteStocks.map((stock) => (
-                        <tr 
-                          key={stock.symbol}
-                          className="stock-row"
-                        >
-                          <td 
-                            className="py-3 ps-4"
-                            onClick={() => navigate(`/stock/${stock.symbol}`)}
-                            style={{ cursor: 'pointer' }}
-                          >
-                            <div className="d-flex align-items-center">
-                              <div className="stock-icon me-3">
-                                <i className="bi bi-building text-primary"></i>
-                              </div>
-                              <div>
-                                <div className="fw-bold">{stock.symbol}</div>
-                                <small className="text-muted">{stock.name}</small>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="py-3 text-end">
-                            <div className="fw-bold">
-                              {getCurrencySymbol(stock.currency)}{stock.price.toFixed(2)}
-                            </div>
-                            <Badge bg="secondary" className="mt-1">{stock.exchange}</Badge>
-                          </td>
-                          <td className="py-3 text-end">
-                            <div className={stock.changePercent >= 0 ? 'text-success' : 'text-danger'}>
-                              <div className="fw-bold">
-                                {getCurrencySymbol(stock.currency)}{Math.abs(stock.change).toFixed(2)}
-                              </div>
-                              <div className="small">
-                                {stock.changePercent >= 0 ? '+' : ''}{stock.changePercent.toFixed(2)}%
-                              </div>
-                            </div>
-                          </td>
-                          <td className="py-3 text-center">
-                            <small className="text-muted">
-                              <i className="bi bi-geo-alt me-1"></i>
-                              {stock.country}
-                            </small>
-                          </td>
-                          <td className="py-3 pe-4 text-center">
-                            <Button
-                              variant="outline-primary"
-                              size="sm"
-                              className="me-2"
-                              onClick={() => navigate(`/stock/${stock.symbol}`)}
-                            >
-                              <i className="bi bi-eye me-1"></i>
-                              View
-                            </Button>
-                            <Button
-                              variant="warning"
-                              size="sm"
-                              onClick={() => toggleFavorite(stock.symbol)}
-                              title="Remove from favorites"
-                            >
-                              <i className="bi bi-star-fill"></i>
-                            </Button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </Table>
-                </div>
-              </Card.Body>
-            </Card>
-          </Col>
-        </Row>
-      ) : (
+      {!isAuthenticated ? (
         <Row>
           <Col>
             <Card className="shadow-sm border-0">
               <Card.Body className="text-center py-5">
-                <i className="bi bi-star display-1 text-muted"></i>
-                <h4 className="mt-4 text-muted">No favorites yet</h4>
-                <p className="text-muted mb-4">Start adding stocks to your favorites list to see them here</p>
-                <Button variant="primary" onClick={() => navigate('/')}>
-                  <i className="bi bi-search me-2"></i>
-                  Browse Stocks
+                <i className="bi bi-lock display-1 text-muted"></i>
+                <h4 className="mt-4 text-muted">Login Required</h4>
+                <p className="text-muted mb-4">Please log in to view and manage your favorite stocks</p>
+                <Button variant="primary" onClick={() => navigate('/signin')}>
+                  <i className="bi bi-box-arrow-in-right me-2"></i>
+                  Sign In
                 </Button>
               </Card.Body>
             </Card>
           </Col>
         </Row>
+      ) : (
+        <>
+          <Row className="mb-3">
+            <Col>
+              <Alert variant="info" className="d-flex align-items-center">
+                <i className="bi bi-info-circle me-2"></i>
+                <span>
+                  You have <strong>{favoriteStocks.length}</strong> stock{favoriteStocks.length !== 1 ? 's' : ''} in your favorites. 
+                  {favoriteStocks.length === 0 && ' Start adding stocks from the main listing page!'}
+                </span>
+              </Alert>
+            </Col>
+          </Row>
+
+          {favoriteStocks.length > 0 ? (
+            <Row>
+              <Col>
+                <Card className="shadow-sm border-0">
+                  <Card.Body className="p-0">
+                    <div className="table-responsive">
+                      <Table hover className="mb-0 stocks-table">
+                        <thead className="bg-light">
+                          <tr>
+                            <th className="border-0 py-3 ps-4">Name</th>
+                            <th className="border-0 py-3 text-end">Price</th>
+                            <th className="border-0 py-3 text-end">Change</th>
+                            <th className="border-0 py-3 text-center">Country</th>
+                            <th className="border-0 py-3 pe-4 text-center">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {favoriteStocks.map((stock) => (
+                            <tr 
+                              key={stock.symbol}
+                              className="stock-row"
+                            >
+                              <td 
+                                className="py-3 ps-4"
+                                onClick={() => navigate(`/stock/${stock.symbol}`)}
+                                style={{ cursor: 'pointer' }}
+                              >
+                                <div className="d-flex align-items-center">
+                                  <div className="stock-icon me-3">
+                                    <i className="bi bi-building text-primary"></i>
+                                  </div>
+                                  <div>
+                                    <div className="fw-bold">{stock.symbol}</div>
+                                    <small className="text-muted">{stock.name}</small>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="py-3 text-end">
+                                <div className="fw-bold">
+                                  {getCurrencySymbol(stock.currency)}{stock.price.toFixed(2)}
+                                </div>
+                                <Badge bg="secondary" className="mt-1">{stock.exchange}</Badge>
+                              </td>
+                              <td className="py-3 text-end">
+                                <div className={stock.changePercent >= 0 ? 'text-success' : 'text-danger'}>
+                                  <div className="fw-bold">
+                                    {getCurrencySymbol(stock.currency)}{Math.abs(stock.change).toFixed(2)}
+                                  </div>
+                                  <div className="small">
+                                    {stock.changePercent >= 0 ? '+' : ''}{stock.changePercent.toFixed(2)}%
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="py-3 text-center">
+                                <small className="text-muted">
+                                  <i className="bi bi-geo-alt me-1"></i>
+                                  {stock.country}
+                                </small>
+                              </td>
+                              <td className="py-3 pe-4 text-center">
+                                <Button
+                                  variant="outline-primary"
+                                  size="sm"
+                                  className="me-2"
+                                  onClick={() => navigate(`/stock/${stock.symbol}`)}
+                                >
+                                  <i className="bi bi-eye me-1"></i>
+                                  View
+                                </Button>
+                                <Button
+                                  variant="warning"
+                                  size="sm"
+                                  onClick={() => toggleFavorite(stock.symbol)}
+                                  title="Remove from favorites"
+                                >
+                                  <i className="bi bi-star-fill"></i>
+                                </Button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </Table>
+                    </div>
+                  </Card.Body>
+                </Card>
+              </Col>
+            </Row>
+          ) : (
+            <Row>
+              <Col>
+                <Card className="shadow-sm border-0">
+                  <Card.Body className="text-center py-5">
+                    <i className="bi bi-star display-1 text-muted"></i>
+                    <h4 className="mt-4 text-muted">No favorites yet</h4>
+                    <p className="text-muted mb-4">Start adding stocks to your favorites list to see them here</p>
+                    <Button variant="primary" onClick={() => navigate('/')}>
+                      <i className="bi bi-search me-2"></i>
+                      Browse Stocks
+                    </Button>
+                  </Card.Body>
+                </Card>
+              </Col>
+            </Row>
+          )}
+        </>
       )}
     </Container>
   );
