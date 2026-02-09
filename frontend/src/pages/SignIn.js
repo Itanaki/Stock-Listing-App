@@ -11,9 +11,7 @@ const SignIn = () => {
   const { login } = useAuth();
   const [formData, setFormData] = useState({
     email: '',
-    password: '',
-    agreeToTerms: false,
-    subscribeNewsletter: false
+    password: ''
   });
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
@@ -57,10 +55,6 @@ const SignIn = () => {
     }
   };
 
-  const handleSocialSignIn = (provider) => {
-    console.log(`Sign in with ${provider}`);
-  };
-
   return (
     <Container fluid className="auth-container">
       <Row className="min-vh-100">
@@ -99,61 +93,8 @@ const SignIn = () => {
                 />
               </Form.Group>
 
-              <Form.Group className="mb-3" controlId="agreeToTerms">
-                <Form.Check
-                  type="checkbox"
-                  name="agreeToTerms"
-                  checked={formData.agreeToTerms}
-                  onChange={handleChange}
-                  label={
-                    <span className="small">
-                      I agree the{' '}
-                      <Link to="/terms" className="text-primary">
-                        Terms and Conditions
-                      </Link>
-                    </span>
-                  }
-                  required
-                />
-              </Form.Group>
-
               <Button type="submit" className="w-100 auth-button mb-3" disabled={loading}>
                 {loading ? 'SIGNING IN...' : 'SIGN IN'}
-              </Button>
-
-              <div className="d-flex justify-content-between align-items-center mb-3">
-                <Form.Group className="mb-0" controlId="subscribeNewsletter">
-                  <Form.Check
-                    type="checkbox"
-                    name="subscribeNewsletter"
-                    checked={formData.subscribeNewsletter}
-                    onChange={handleChange}
-                    label={<span className="small text-muted">Subscribe me to newsletter</span>}
-                  />
-                </Form.Group>
-                <Link to="/forgot-password" className="small text-danger">
-                  Forgot Password
-                </Link>
-              </div>
-
-              <div className="social-divider my-4"></div>
-
-              <Button
-                variant="outline-secondary"
-                className="w-100 mb-2 social-button"
-                onClick={() => handleSocialSignIn('Google')}
-              >
-                <i className="bi bi-google me-2"></i>
-                SIGN IN WITH GOOGLE
-              </Button>
-
-              <Button
-                variant="outline-secondary"
-                className="w-100 mb-3 social-button"
-                onClick={() => handleSocialSignIn('Twitter')}
-              >
-                <i className="bi bi-twitter-x me-2"></i>
-                SIGN IN WITH TWITTER
               </Button>
 
               <div className="text-center">
