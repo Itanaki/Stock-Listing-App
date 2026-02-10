@@ -323,3 +323,19 @@ th[style*="cursor: pointer"]:hover {
   z-index: 1020;
 }
 
+.stock-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stock-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.stocks-table tbody tr {
+  border-bottom: none !important; /* remove underline/line */
+}
+
+.stocks-table td {
+  border: none !important; 
+}

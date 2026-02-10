@@ -102,7 +102,7 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
   };
 
   const getCurrencySymbol = (currency) => {
-    switch(currency) {
+    switch (currency) {
       case 'USD': return '$';
       case 'INR': return '₹';
       case 'GBP': return '£';
@@ -125,8 +125,8 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
               {/* Country Filter */}
               <div className="mb-4">
                 <label className="form-label fw-bold small">Country</label>
-                <Form.Select 
-                  value={selectedCountry} 
+                <Form.Select
+                  value={selectedCountry}
                   onChange={(e) => setSelectedCountry(e.target.value)}
                   size="sm"
                 >
@@ -138,7 +138,7 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
 
               {/* Quick Filters */}
               <div className="mb-3">
-                <Form.Check 
+                <Form.Check
                   type="radio"
                   label="All"
                   name="filter"
@@ -147,7 +147,7 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
                   onChange={() => setSelectedFilter('All')}
                   className="mb-2"
                 />
-                <Form.Check 
+                <Form.Check
                   type="radio"
                   label="Top Gainers"
                   name="filter"
@@ -156,7 +156,7 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
                   onChange={() => setSelectedFilter('Top Gainers')}
                   className="mb-2 text-success"
                 />
-                <Form.Check 
+                <Form.Check
                   type="radio"
                   label="Top Losers"
                   name="filter"
@@ -174,7 +174,7 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
                     <small className="fw-bold">Sectors</small>
                   </Accordion.Header>
                   <Accordion.Body className="px-0">
-                    <Form.Check 
+                    <Form.Check
                       type="radio"
                       label="All Sectors"
                       name="sector"
@@ -184,7 +184,7 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
                       className="mb-2"
                     />
                     {sectors.map(sector => (
-                      <Form.Check 
+                      <Form.Check
                         key={sector}
                         type="radio"
                         label={sector}
@@ -200,9 +200,9 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
               </Accordion>
 
               {/* Clear Filters */}
-              <Button 
-                variant="outline-secondary" 
-                size="sm" 
+              <Button
+                variant="outline-secondary"
+                size="sm"
                 className="w-100 mt-3"
                 onClick={() => {
                   setSelectedFilter('All');
@@ -220,7 +220,7 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
         <Col lg={9} xl={10}>
           <div className="mb-4">
             <h2 className="fw-bold mb-3">Stocks</h2>
-            
+
             {/* Search Bar */}
             <Row className="mb-3">
               <Col md={8} lg={6}>
@@ -245,91 +245,129 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
           </div>
 
           {/* Stock Table */}
-          <Card className="shadow-sm border-0">
-            <Card.Body className="p-0">
-              <div className="table-responsive">
-                <Table hover className="mb-0 stocks-table">
-                  <thead className="bg-light">
-                    <tr>
-                      <th className="border-0 py-3 ps-4" style={{ cursor: 'pointer' }} onClick={() => handleSort('symbol')}>
-                        <div className="d-flex align-items-center">
-                          Name {sortBy === 'symbol' && <i className={`bi bi-arrow-${sortOrder === 'asc' ? 'up' : 'down'} ms-2`}></i>}
-                        </div>
-                      </th>
-                      <th className="border-0 py-3 text-end" style={{ cursor: 'pointer' }} onClick={() => handleSort('price')}>
-                        <div className="d-flex align-items-center justify-content-end">
-                          Price {sortBy === 'price' && <i className={`bi bi-arrow-${sortOrder === 'asc' ? 'up' : 'down'} ms-2`}></i>}
-                        </div>
-                      </th>
-                      <th className="border-0 py-3 text-end pe-4" style={{ cursor: 'pointer' }} onClick={() => handleSort('change')}>
-                        <div className="d-flex align-items-center justify-content-end">
-                          Change {sortBy === 'change' && <i className={`bi bi-arrow-${sortOrder === 'asc' ? 'up' : 'down'} ms-2`}></i>}
-                        </div>
-                      </th>
-                      <th className="border-0 py-3"></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredStocks.map((stock) => (
-                      <tr 
-                        key={stock.symbol} 
-                        onClick={() => navigate(`/stock/${stock.symbol}`)}
-                        style={{ cursor: 'pointer' }}
-                        className="stock-row"
-                      >
-                        <td className="py-3 ps-4">
-                          <div className="d-flex align-items-center">
-                            <div className="stock-icon me-3">
-                              <i className="bi bi-building text-primary"></i>
-                            </div>
-                            <div>
-                              <div className="fw-bold">{stock.symbol}</div>
-                              <small className="text-muted">{stock.name}</small>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="py-3 text-end">
-                          <div className="fw-bold">
-                            {getCurrencySymbol(stock.currency)}{stock.price.toFixed(2)}
-                          </div>
-                        </td>
-                        <td className="py-3 text-end">
-                          <div className={stock.changePercent >= 0 ? 'text-success' : 'text-danger'}>
-                            <div className="fw-bold">
-                              {getCurrencySymbol(stock.currency)}{Math.abs(stock.change).toFixed(2)}
-                            </div>
-                            <div className="small">
-                              {stock.changePercent >= 0 ? '+' : ''}{stock.changePercent.toFixed(2)}%
-                            </div>
-                          </div>
-                        </td>
-                        <td className="py-3 pe-4 text-end">
-                          <Button
-                            variant={favorites.includes(stock.symbol) ? "warning" : "outline-secondary"}
-                            size="sm"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleFavorite(stock.symbol);
-                            }}
-                            title={!isAuthenticated ? "Please log in to add favorites" : ""}
-                          >
-                            <i className={`bi bi-star${favorites.includes(stock.symbol) ? '-fill' : ''}`}></i>
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </Table>
-              </div>
+          <div className="stock-dashboard">
 
-              {filteredStocks.length === 0 && (
-                <div className="text-center py-5">
-                  <i className="bi bi-inbox display-1 text-muted"></i>
-                  <p className="text-muted mt-3">No stocks found matching your criteria</p>
+            {/* News Section */}
+            <div className="d-flex justify-content-between align-items-center mb-3">
+              <h5 className="text-dark">News</h5>
+            </div>
+            <Row xs={1} md={2} lg={4} className="g-4 mb-4">
+              {filteredStocks.slice(0, 4).map((stock) => (
+                <Col key={stock.symbol}>
+                  <Card
+                    className="bg-light text-dark shadow-sm h-100 stock-card"
+                    onClick={() => navigate(`/stock/${stock.symbol}`)}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <Card.Body>
+                      {/* Top Row: Symbol + Name + Percentage */}
+                      <div className="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                          <div className="fw-bold">{stock.symbol}</div>
+                          <small className="text-muted">{stock.name}</small>
+                        </div>
+                        <div className={`fw-bold ${stock.changePercent >= 0 ? 'text-success' : 'text-danger'}`}>
+                          {stock.changePercent >= 0 ? '+' : ''}{stock.changePercent.toFixed(2)}%
+                        </div>
+                      </div>
+                      {/* No button here */}
+                    </Card.Body>
+                  </Card>
+                </Col>
+              ))}
+            </Row>
+
+            {/* Trending Section */}
+            <div className="d-flex justify-content-between align-items-center mb-3">
+              <h5 className="text-dark">Trending</h5>
+            </div>
+            <Row xs={1} md={2} lg={4} className="g-4 mb-4">
+              {filteredStocks.slice(4, 8).map((stock) => (
+                <Col key={stock.symbol}>
+                  <Card
+                    className="bg-light text-dark shadow-sm h-100 stock-card"
+                    onClick={() => navigate(`/stock/${stock.symbol}`)}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <Card.Body>
+                      {/* Top Row: Symbol + Name + Percentage */}
+                      <div className="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                          <div className="fw-bold">{stock.symbol}</div>
+                          <small className="text-muted">{stock.name}</small>
+                        </div>
+                        <div className={`fw-bold ${stock.changePercent >= 0 ? 'text-success' : 'text-danger'}`}>
+                          {stock.changePercent >= 0 ? '+' : ''}{stock.changePercent.toFixed(2)}%
+                        </div>
+                      </div>
+
+                      {/* Bottom Row: Watch Market Button */}
+                      <div className="d-flex justify-content-center">
+                        <Button
+                          className="btn btn-sm px-4 rounded-pill btn-primary"
+                          onClick={(e) => {
+                            e.stopPropagation(); // prevent card click
+                            navigate(`/stock/${stock.symbol}`);
+                          }}
+                        >
+                          Watch Market
+                        </Button>
+                      </div>
+                    </Card.Body>
+                  </Card>
+                </Col>
+              ))}
+            </Row>
+
+            {/* All Stocks Section */}
+            <div className="d-flex justify-content-between align-items-center mb-3">
+              <h5 className="text-dark mb-0">All Stocks</h5>
+              <div className="search-bar">
+                <input
+                  type="text"
+                  className="form-control form-control-sm"
+                  placeholder="Search stocks..."
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <Card className="shadow-sm border-0 bg-transparent text-dark">
+              <Card.Body className="p-0">
+                <div className="table-responsive">
+                  <Table hover className="mb-0 stocks-table text-dark">
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th className="text-end">Price</th>
+                        <th className="text-end">Change</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredStocks.slice(8).map((stock) => (
+                        <tr
+                          key={stock.symbol}
+                          onClick={() => navigate(`/stock/${stock.symbol}`)}
+                          style={{ cursor: 'pointer' }}
+                        >
+                          <td className="fw-bold text-dark">
+                            {stock.symbol} <small className="text-muted">{stock.name}</small>
+                          </td>
+                          <td className="text-end">
+                            {getCurrencySymbol(stock.currency)}{stock.price.toFixed(2)}
+                          </td>
+                          <td className={`text-end ${stock.changePercent >= 0 ? 'text-success' : 'text-danger'}`}>
+                            {stock.changePercent >= 0 ? '+' : ''}{stock.changePercent.toFixed(2)}%
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </Table>
                 </div>
-              )}
-            </Card.Body>
-          </Card>
+              </Card.Body>
+            </Card>
+
+          </div>
         </Col>
       </Row>
     </Container>
