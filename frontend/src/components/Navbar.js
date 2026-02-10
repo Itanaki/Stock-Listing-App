@@ -1,7 +1,14 @@
-import React from 'react';
-import { Navbar, Container, Nav, Button, Badge, Dropdown } from 'react-bootstrap';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import React from "react";
+import {
+  Navbar,
+  Container,
+  Nav,
+  Button,
+  Badge,
+  Dropdown,
+} from "react-bootstrap";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const NavigationBar = ({ favoritesCount = 0 }) => {
   const { user, isAuthenticated, logout } = useAuth();
@@ -9,14 +16,18 @@ const NavigationBar = ({ favoritesCount = 0 }) => {
 
   const handleLogout = () => {
     logout();
-    navigate('/signin');
+    navigate("/signin");
   };
 
   return (
     <Navbar bg="dark" variant="dark" expand="lg" className="shadow-sm">
       <Container>
         {/* Brand */}
-        <Navbar.Brand as={Link} to="/" className="fw-bold d-flex align-items-center">
+        <Navbar.Brand
+          as={Link}
+          to="/"
+          className="fw-bold d-flex align-items-center"
+        >
           <i className="bi bi-graph-up-arrow me-2" />
           Stock Listing App
         </Navbar.Brand>
@@ -50,7 +61,7 @@ const NavigationBar = ({ favoritesCount = 0 }) => {
                   text="dark"
                   pill
                   className="ms-1 position-absolute top-0 start-100 translate-middle"
-                  style={{ fontSize: '0.65rem' }}
+                  style={{ fontSize: "0.65rem" }}
                 >
                   {favoritesCount}
                 </Badge>
@@ -58,20 +69,28 @@ const NavigationBar = ({ favoritesCount = 0 }) => {
             </Nav.Link>
           </Nav>
 
+          {/* If authenticated */}
           {/* Right actions */}
           <Nav>
             {isAuthenticated ? (
               <Dropdown align="end">
                 {/* This toggle gets the upgraded dark styles from your CSS */}
-                <Dropdown.Toggle variant="outline-light" id="dropdown-basic" className="d-flex align-items-center">
+                <Dropdown.Toggle
+                  variant="outline-light"
+                  id="dropdown-basic"
+                  className="d-flex align-items-center"
+                >
                   <i className="bi bi-person-circle me-2" />
-                  {user?.name || 'User'}
+                  {user?.name || "User"}
                 </Dropdown.Toggle>
 
                 <Dropdown.Menu>
-                  <Dropdown.Item disabled>
-                    <small className="text-muted">{user?.email}</small>
+                  {/* Add this Profile Link */}
+                  <Dropdown.Item as={Link} to="/profile">
+                    <i className="bi bi-person-gear me-2" />
+                    Profile Settings
                   </Dropdown.Item>
+
                   <Dropdown.Divider />
                   <Dropdown.Item onClick={handleLogout}>
                     <i className="bi bi-box-arrow-right me-2" />
@@ -80,6 +99,7 @@ const NavigationBar = ({ favoritesCount = 0 }) => {
                 </Dropdown.Menu>
               </Dropdown>
             ) : (
+              // If not authenticated, show login/register buttons
               <>
                 <Button
                   as={Link}
@@ -89,11 +109,7 @@ const NavigationBar = ({ favoritesCount = 0 }) => {
                 >
                   Login
                 </Button>
-                <Button
-                  as={Link}
-                  to="/register"
-                  variant="primary"
-                >
+                <Button as={Link} to="/register" variant="primary">
                   Register
                 </Button>
               </>

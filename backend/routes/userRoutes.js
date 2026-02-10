@@ -109,6 +109,28 @@ router.put('/:id', async (req, res) => {
   }
 });
 
+// PUT update password
+router.put('/:id/password', async (req, res) => {
+  try {
+    const { oldPassword, newPassword } = req.body;
+    const user = await User.findById(req.params.id);
+
+    if (!user) return res.status(404).json({ error: 'User not found' });
+
+    // Check old password (Note: In production, use bcrypt.compare)
+    if (user.password !== oldPassword) {
+      return res.status(401).json({ error: 'Current password is incorrect' });
+    }
+
+    user.password = newPassword;
+    await user.save();
+
+    res.json({ message: 'Password updated successfully' });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to update password' });
+  }
+});
+
 // DELETE user
 router.delete('/:id', async (req, res) => {
   try {
