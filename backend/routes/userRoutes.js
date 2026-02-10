@@ -1,18 +1,11 @@
 const express = require('express');
 const router = express.Router();
-const {
-  readUsers,
-  getUserById,
-  getUserByEmail,
-  createUser,
-  updateUser,
-  deleteUser
-} = require('../utils/fileDb');
+const User = require('../models/User');
 
 // GET all users
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
   try {
-    const users = readUsers();
+    const users = await User.find().select('-password');
     res.json(users);
   } catch (error) {
     res.status(500).json({ error: 'Failed to fetch users' });
@@ -20,9 +13,9 @@ router.get('/', (req, res) => {
 });
 
 // GET user by ID
-router.get('/:id', (req, res) => {
+router.get('/:id', async (req, res) => {
   try {
-    const user = getUserById(req.params.id);
+    const user = await User.findById(req.params.id).select('-password');
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
@@ -33,7 +26,7 @@ router.get('/:id', (req, res) => {
 });
 
 // POST create new user (Register)
-router.post('/register', (req, res) => {
+router.post('/register', async (req, res) => {
   try {
     const { name, email, password } = req.body;
     
@@ -43,22 +36,30 @@ router.post('/register', (req, res) => {
     }
 
     // Check if user already exists
-    const existingUser = getUserByEmail(email);
+    const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({ error: 'User already exists with this email' });
     }
 
-    const newUser = createUser({ name, email, password });
+    const newUser = new User({ 
+      username: name, 
+      email, 
+      password,
+      favorites: []
+    });
+    await newUser.save();
+    
     // Don't send password in response
-    const { password: _, ...userWithoutPassword } = newUser;
-    res.status(201).json(userWithoutPassword);
+    const userResponse = newUser.toObject();
+    delete userResponse.password;
+    res.status(201).json(userResponse);
   } catch (error) {
     res.status(500).json({ error: 'Failed to create user' });
   }
 });
 
 // POST login
-router.post('/login', (req, res) => {
+router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
 
@@ -68,7 +69,7 @@ router.post('/login', (req, res) => {
     }
 
     // Find user
-    const user = getUserByEmail(email);
+    const user = await User.findOne({ email });
     if (!user) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
@@ -79,10 +80,11 @@ router.post('/login', (req, res) => {
     }
 
     // Don't send password in response
-    const { password: _, ...userWithoutPassword } = user;
+    const userResponse = user.toObject();
+    delete userResponse.password;
     res.json({ 
       message: 'Login successful', 
-      user: userWithoutPassword 
+      user: userResponse 
     });
   } catch (error) {
     res.status(500).json({ error: 'Login failed' });
@@ -90,9 +92,14 @@ router.post('/login', (req, res) => {
 });
 
 // PUT update user
-router.put('/:id', (req, res) => {
+router.put('/:id', async (req, res) => {
   try {
-    const updatedUser = updateUser(req.params.id, req.body);
+    const updatedUser = await User.findByIdAndUpdate(
+      req.params.id, 
+      req.body, 
+      { new: true }
+    ).select('-password');
+    
     if (!updatedUser) {
       return res.status(404).json({ error: 'User not found' });
     }
@@ -103,9 +110,9 @@ router.put('/:id', (req, res) => {
 });
 
 // DELETE user
-router.delete('/:id', (req, res) => {
+router.delete('/:id', async (req, res) => {
   try {
-    const deleted = deleteUser(req.params.id);
+    const deleted = await User.findByIdAndDelete(req.params.id);
     if (!deleted) {
       return res.status(404).json({ error: 'User not found' });
     }
@@ -116,9 +123,9 @@ router.delete('/:id', (req, res) => {
 });
 
 // GET user favorites
-router.get('/:id/favorites', (req, res) => {
+router.get('/:id/favorites', async (req, res) => {
   try {
-    const user = getUserById(req.params.id);
+    const user = await User.findById(req.params.id);
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
@@ -129,21 +136,16 @@ router.get('/:id/favorites', (req, res) => {
 });
 
 // POST add favorite
-router.post('/:id/favorites', (req, res) => {
+router.post('/:id/favorites', async (req, res) => {
   try {
     const { symbol } = req.body;
     if (!symbol) {
       return res.status(400).json({ error: 'Stock symbol is required' });
     }
 
-    const user = getUserById(req.params.id);
+    const user = await User.findById(req.params.id);
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
-    }
-
-    // Initialize favorites array if it doesn't exist
-    if (!user.favorites) {
-      user.favorites = [];
     }
 
     // Check if already in favorites
@@ -152,29 +154,25 @@ router.post('/:id/favorites', (req, res) => {
     }
 
     user.favorites.push(symbol);
-    const updatedUser = updateUser(req.params.id, user);
-    res.json({ favorites: updatedUser.favorites });
+    await user.save();
+    res.json({ favorites: user.favorites });
   } catch (error) {
     res.status(500).json({ error: 'Failed to add favorite' });
   }
 });
 
 // DELETE remove favorite
-router.delete('/:id/favorites/:symbol', (req, res) => {
+router.delete('/:id/favorites/:symbol', async (req, res) => {
   try {
     const { id, symbol } = req.params;
-    const user = getUserById(id);
+    const user = await User.findById(id);
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    if (!user.favorites) {
-      user.favorites = [];
-    }
-
     user.favorites = user.favorites.filter(fav => fav !== symbol);
-    const updatedUser = updateUser(id, user);
-    res.json({ favorites: updatedUser.favorites });
+    await user.save();
+    res.json({ favorites: user.favorites });
   } catch (error) {
     res.status(500).json({ error: 'Failed to remove favorite' });
   }
