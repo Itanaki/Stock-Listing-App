@@ -51,20 +51,101 @@
 }
 
 /* Navigation bar custom styling */
+/* ============================
+   DARK NAVBAR — IMPROVED LOOK
+   (NO COLOR CHANGES)
+   ============================ */
+
 .navbar {
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  background-color: #212529 !important; /* keep your dark theme */
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25) !important;
 }
 
+/* Brand */
 .navbar-brand {
-  font-size: 1.4rem;
-  letter-spacing: 0.5px;
+  font-size: 1.35rem;
   font-weight: 600;
+  letter-spacing: 0.4px;
+  display: flex;
+  align-items: center;
 }
 
-/* Footer positioning */
-footer {
-  margin-top: auto;
+.navbar-brand i {
+  font-size: 1.35rem;
+  margin-right: 6px;
 }
+
+/* Nav links */
+.navbar .nav-link {
+  color: #e9ecef !important;
+  font-weight: 500;
+  padding: 0.55rem 0.9rem !important;
+  border-radius: 6px;
+  transition: all 0.15s ease-in-out;
+}
+
+.navbar .nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff !important;
+}
+
+.navbar .nav-link.active {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff !important;
+}
+
+/* Badge in Favorites */
+.navbar .badge {
+  transform: translate(5px, -6px);
+  font-size: 0.65rem;
+}
+
+/* User dropdown (dark mode compatible) */
+.dropdown-toggle {
+  border-radius: 8px !important;
+  padding: 0.4rem 0.75rem !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f8f9fa !important;
+}
+
+.dropdown-toggle:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
+}
+
+/* Dropdown menu */
+.dropdown-menu {
+  background: #2c3035 !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  padding: 0.4rem 0;
+  box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+}
+
+.dropdown-item {
+  padding: 0.6rem 1rem !important;
+  color: #e9ecef !important;
+}
+
+.dropdown-item:hover {
+  background-color: rgba(255,255,255,0.1) !important;
+  color: #fff !important;
+}
+
+/* Mobile toggler */
+.navbar-toggler {
+  border-radius: 6px !important;
+  padding: 0.35rem 0.55rem !important;
+  border-color: rgba(255,255,255,0.35) !important;
+}
+
+.navbar-toggler:focus {
+  box-shadow: 0 0 0 2px rgba(255,255,255,0.4) !important;
+}
+
 
 /* Custom button styling */
 .btn {

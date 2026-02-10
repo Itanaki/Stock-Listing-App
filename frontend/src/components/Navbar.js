@@ -1,6 +1,6 @@
 import React from 'react';
 import { Navbar, Container, Nav, Button, Badge, Dropdown } from 'react-bootstrap';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const NavigationBar = ({ favoritesCount = 0 }) => {
@@ -15,25 +15,40 @@ const NavigationBar = ({ favoritesCount = 0 }) => {
   return (
     <Navbar bg="dark" variant="dark" expand="lg" className="shadow-sm">
       <Container>
-        <Navbar.Brand as={Link} to="/" className="fw-bold">
-          <i className="bi bi-graph-up-arrow me-2"></i>
+        {/* Brand */}
+        <Navbar.Brand as={Link} to="/" className="fw-bold d-flex align-items-center">
+          <i className="bi bi-graph-up-arrow me-2" />
           Stock Listing App
         </Navbar.Brand>
+
+        {/* Mobile toggler */}
         <Navbar.Toggle aria-controls="basic-navbar-nav" />
+
         <Navbar.Collapse id="basic-navbar-nav">
+          {/* Left nav */}
           <Nav className="me-auto">
-            <Nav.Link as={Link} to="/">
-              <i className="bi bi-list-ul me-1"></i>
+            <Nav.Link
+              as={NavLink}
+              to="/"
+              end
+              className="d-flex align-items-center"
+            >
+              <i className="bi bi-list-ul me-1" />
               Stocks
             </Nav.Link>
-            <Nav.Link as={Link} to="/favorites" className="position-relative">
-              <i className="bi bi-star-fill me-1"></i>
+
+            <Nav.Link
+              as={NavLink}
+              to="/favorites"
+              className="position-relative d-flex align-items-center"
+            >
+              <i className="bi bi-star-fill me-1" />
               Favorites
               {favoritesCount > 0 && (
-                <Badge 
-                  bg="warning" 
-                  text="dark" 
-                  pill 
+                <Badge
+                  bg="warning"
+                  text="dark"
+                  pill
                   className="ms-1 position-absolute top-0 start-100 translate-middle"
                   style={{ fontSize: '0.65rem' }}
                 >
@@ -42,11 +57,14 @@ const NavigationBar = ({ favoritesCount = 0 }) => {
               )}
             </Nav.Link>
           </Nav>
+
+          {/* Right actions */}
           <Nav>
             {isAuthenticated ? (
               <Dropdown align="end">
-                <Dropdown.Toggle variant="outline-light" id="dropdown-basic">
-                  <i className="bi bi-person-circle me-2"></i>
+                {/* This toggle gets the upgraded dark styles from your CSS */}
+                <Dropdown.Toggle variant="outline-light" id="dropdown-basic" className="d-flex align-items-center">
+                  <i className="bi bi-person-circle me-2" />
                   {user?.name || 'User'}
                 </Dropdown.Toggle>
 
@@ -56,22 +74,22 @@ const NavigationBar = ({ favoritesCount = 0 }) => {
                   </Dropdown.Item>
                   <Dropdown.Divider />
                   <Dropdown.Item onClick={handleLogout}>
-                    <i className="bi bi-box-arrow-right me-2"></i>
+                    <i className="bi bi-box-arrow-right me-2" />
                     Logout
                   </Dropdown.Item>
                 </Dropdown.Menu>
               </Dropdown>
             ) : (
               <>
-                <Button 
+                <Button
                   as={Link}
                   to="/signin"
-                  variant="outline-light" 
+                  variant="outline-light"
                   className="me-2"
                 >
                   Login
                 </Button>
-                <Button 
+                <Button
                   as={Link}
                   to="/register"
                   variant="primary"
