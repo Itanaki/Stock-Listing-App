@@ -54,7 +54,8 @@ router.post('/register', async (req, res) => {
     delete userResponse.password;
     res.status(201).json(userResponse);
   } catch (error) {
-    res.status(500).json({ error: 'Failed to create user' });
+    console.error('Registration error:', error);
+    res.status(500).json({ error: 'Failed to create user', details: error.message });
   }
 });
 
@@ -74,8 +75,9 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
-    // Check password (in production, use bcrypt)
-    if (user.password !== password) {
+    // Check password using bcrypt
+    const isPasswordValid = await user.comparePassword(password);
+    if (!isPasswordValid) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
@@ -117,8 +119,9 @@ router.put('/:id/password', async (req, res) => {
 
     if (!user) return res.status(404).json({ error: 'User not found' });
 
-    // Check old password (Note: In production, use bcrypt.compare)
-    if (user.password !== oldPassword) {
+    // Check old password using bcrypt
+    const isPasswordValid = await user.comparePassword(oldPassword);
+    if (!isPasswordValid) {
       return res.status(401).json({ error: 'Current password is incorrect' });
     }
 

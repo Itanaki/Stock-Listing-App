@@ -25,7 +25,7 @@ async function createAdminUser() {
       const adminUser = new User({
         username: 'Admin',
         email: 'admin@admin.com',
-        password: 'admin123', // Note: In production, this should be hashed
+        password: 'admin123', // Will be hashed by pre-save hook
         isAdmin: true,
         favorites: []
       });
