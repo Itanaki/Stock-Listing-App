@@ -37,9 +37,10 @@ const AdminDashboard = () => {
 
   const loadUsers = async () => {
     try {
+      const token = localStorage.getItem('token');
       const response = await fetch('http://localhost:5000/api/admin/users', {
         headers: {
-          'user-id': user.id || user._id
+          'Authorization': `Bearer ${token}`
         }
       });
       const data = await response.json();
@@ -54,9 +55,10 @@ const AdminDashboard = () => {
 
   const loadStats = async () => {
     try {
+      const token = localStorage.getItem('token');
       const response = await fetch('http://localhost:5000/api/admin/stats', {
         headers: {
-          'user-id': user.id || user._id
+          'Authorization': `Bearer ${token}`
         }
       });
       const data = await response.json();
@@ -70,9 +72,10 @@ const AdminDashboard = () => {
 
   const loadApiUsage = async () => {
     try {
+      const token = localStorage.getItem('token');
       const response = await fetch('http://localhost:5000/api/admin/api-usage', {
         headers: {
-          'user-id': user.id || user._id
+          'Authorization': `Bearer ${token}`
         }
       });
       const data = await response.json();
@@ -86,9 +89,10 @@ const AdminDashboard = () => {
 
   const loadSystemHealth = async () => {
     try {
+      const token = localStorage.getItem('token');
       const response = await fetch('http://localhost:5000/api/admin/system-health', {
         headers: {
-          'user-id': user.id || user._id
+          'Authorization': `Bearer ${token}`
         }
       });
       const data = await response.json();
@@ -106,10 +110,11 @@ const AdminDashboard = () => {
     }
 
     try {
+      const token = localStorage.getItem('token');
       const response = await fetch(`http://localhost:5000/api/admin/users/${userId}`, {
         method: 'DELETE',
         headers: {
-          'user-id': user.id || user._id
+          'Authorization': `Bearer ${token}`
         }
       });
 
@@ -127,11 +132,12 @@ const AdminDashboard = () => {
 
   const handleToggleAdmin = async (userId, currentStatus) => {
     try {
+      const token = localStorage.getItem('token');
       const response = await fetch(`http://localhost:5000/api/admin/users/${userId}/admin`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'user-id': user.id || user._id
+          'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify({ isAdmin: !currentStatus })
       });

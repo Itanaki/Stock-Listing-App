@@ -1,5 +1,14 @@
 const API_BASE_URL = 'http://localhost:5000/api';
 
+// Helper function to get auth headers
+const getAuthHeaders = () => {
+  const token = localStorage.getItem('token');
+  return {
+    'Content-Type': 'application/json',
+    ...(token && { 'Authorization': `Bearer ${token}` })
+  };
+};
+
 // User API endpoints
 export const userAPI = {
   // Register a new user
@@ -64,9 +73,7 @@ export const userAPI = {
   updateUser: async (id, userData) => {
     const response = await fetch(`${API_BASE_URL}/users/${id}`, {
       method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: getAuthHeaders(),
       body: JSON.stringify(userData),
     });
     
@@ -81,6 +88,7 @@ export const userAPI = {
   deleteUser: async (id) => {
     const response = await fetch(`${API_BASE_URL}/users/${id}`, {
       method: 'DELETE',
+      headers: getAuthHeaders(),
     });
     
     if (!response.ok) {
@@ -92,7 +100,9 @@ export const userAPI = {
 
   // Get user favorites
   getFavorites: async (userId) => {
-    const response = await fetch(`${API_BASE_URL}/users/${userId}/favorites`);
+    const response = await fetch(`${API_BASE_URL}/users/${userId}/favorites`, {
+      headers: getAuthHeaders(),
+    });
     
     if (!response.ok) {
       throw new Error('Failed to fetch favorites');
@@ -105,9 +115,7 @@ export const userAPI = {
   addFavorite: async (userId, symbol) => {
     const response = await fetch(`${API_BASE_URL}/users/${userId}/favorites`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: getAuthHeaders(),
       body: JSON.stringify({ symbol }),
     });
     
@@ -123,6 +131,7 @@ export const userAPI = {
   removeFavorite: async (userId, symbol) => {
     const response = await fetch(`${API_BASE_URL}/users/${userId}/favorites/${symbol}`, {
       method: 'DELETE',
+      headers: getAuthHeaders(),
     });
     
     if (!response.ok) {

@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
 
 const userSchema = new mongoose.Schema({
   username: {
@@ -48,6 +49,22 @@ userSchema.pre('save', async function() {
 // Method to compare password
 userSchema.methods.comparePassword = async function(candidatePassword) {
   return await bcrypt.compare(candidatePassword, this.password);
+};
+
+// Method to generate JWT token
+userSchema.methods.generateAuthToken = function() {
+  const token = jwt.sign(
+    { 
+      id: this._id,
+      email: this.email,
+      isAdmin: this.isAdmin 
+    },
+    process.env.JWT_SECRET || 'your-secret-key-change-in-production',
+    { 
+      expiresIn: '7d' // Token expires in 7 days
+    }
+  );
+  return token;
 };
 
 const User = mongoose.model('User', userSchema);

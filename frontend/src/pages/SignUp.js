@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Form, Button, Alert } from 'react-bootstrap';
 import { userAPI } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import './Auth.css';
 
 const SignUp = () => {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -30,10 +32,17 @@ const SignUp = () => {
 
     try {
       const { name, email, password } = formData;
-      await userAPI.register({ name, email, password });
+      const response = await userAPI.register({ name, email, password });
       
-      // Redirect to sign in page after successful registration
-      navigate('/signin', { state: { message: 'Registration successful! Please sign in.' } });
+      // Automatically log in the user after successful registration
+      login(response.user, response.token);
+      
+      // Redirect to home page
+      if (response.user.isAdmin) {
+        navigate('/admin');
+      } else {
+        navigate('/');
+      }
     } catch (err) {
       setError(err.message || 'Registration failed. Please try again.');
     } finally {

@@ -43,8 +43,8 @@ const SignIn = () => {
       const { email, password } = formData;
       const response = await userAPI.login({ email, password });
       
-      // Save user data to context and localStorage
-      login(response.user);
+      // Save user data and token to context and localStorage
+      login(response.user, response.token);
       
       // Redirect based on user role
       if (response.user.isAdmin) {

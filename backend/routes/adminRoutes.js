@@ -1,10 +1,12 @@
 const express = require('express');
 const router = express.Router();
 const User = require('../models/User');
-const adminAuth = require('../middleware/adminAuth');
+const authMiddleware = require('../middleware/authMiddleware');
+const rbacMiddleware = require('../middleware/rbacMiddleware');
 
 // All routes require admin authentication
-router.use(adminAuth);
+router.use(authMiddleware);
+router.use(rbacMiddleware(['admin']));
 
 // GET all users with detailed info (admin only)
 router.get('/users', async (req, res) => {

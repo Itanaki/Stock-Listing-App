@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const User = require('../models/User');
+const authMiddleware = require('../middleware/authMiddleware');
+const rbacMiddleware = require('../middleware/rbacMiddleware');
 
 // GET all users
 router.get('/', async (req, res) => {
@@ -49,10 +51,16 @@ router.post('/register', async (req, res) => {
     });
     await newUser.save();
     
+    // Generate JWT token
+    const token = newUser.generateAuthToken();
+    
     // Don't send password in response
     const userResponse = newUser.toObject();
     delete userResponse.password;
-    res.status(201).json(userResponse);
+    res.status(201).json({
+      user: userResponse,
+      token: token
+    });
   } catch (error) {
     console.error('Registration error:', error);
     res.status(500).json({ error: 'Failed to create user', details: error.message });
@@ -81,12 +89,16 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
+    // Generate JWT token
+    const token = user.generateAuthToken();
+
     // Don't send password in response
     const userResponse = user.toObject();
     delete userResponse.password;
     res.json({ 
       message: 'Login successful', 
-      user: userResponse 
+      user: userResponse,
+      token: token
     });
   } catch (error) {
     res.status(500).json({ error: 'Login failed' });
@@ -94,7 +106,7 @@ router.post('/login', async (req, res) => {
 });
 
 // PUT update user
-router.put('/:id', async (req, res) => {
+router.put('/:id', authMiddleware, async (req, res) => {
   try {
     const updatedUser = await User.findByIdAndUpdate(
       req.params.id, 
@@ -112,7 +124,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // PUT update password
-router.put('/:id/password', async (req, res) => {
+router.put('/:id/password', authMiddleware, async (req, res) => {
   try {
     const { oldPassword, newPassword } = req.body;
     const user = await User.findById(req.params.id);
@@ -135,7 +147,7 @@ router.put('/:id/password', async (req, res) => {
 });
 
 // DELETE user
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', authMiddleware, async (req, res) => {
   try {
     const deleted = await User.findByIdAndDelete(req.params.id);
     if (!deleted) {
@@ -148,7 +160,7 @@ router.delete('/:id', async (req, res) => {
 });
 
 // GET user favorites
-router.get('/:id/favorites', async (req, res) => {
+router.get('/:id/favorites', authMiddleware, async (req, res) => {
   try {
     const user = await User.findById(req.params.id);
     if (!user) {
@@ -161,7 +173,7 @@ router.get('/:id/favorites', async (req, res) => {
 });
 
 // POST add favorite
-router.post('/:id/favorites', async (req, res) => {
+router.post('/:id/favorites', authMiddleware, async (req, res) => {
   try {
     const { symbol } = req.body;
     if (!symbol) {
@@ -187,7 +199,7 @@ router.post('/:id/favorites', async (req, res) => {
 });
 
 // DELETE remove favorite
-router.delete('/:id/favorites/:symbol', async (req, res) => {
+router.delete('/:id/favorites/:symbol', authMiddleware, async (req, res) => {
   try {
     const { id, symbol } = req.params;
     const user = await User.findById(id);
