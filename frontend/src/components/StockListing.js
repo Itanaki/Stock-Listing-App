@@ -33,10 +33,10 @@ const sampleStocks = {
     { symbol: 'SHEL', name: 'Shell plc', exchange: 'LSE', type: 'Common Stock', currency: 'GBP', price: 27.35, change: 0.15, changePercent: 0.55, sector: 'Energy' },
   ],
   'Japan': [
-    { symbol: '7203', name: 'Toyota Motor Corporation', exchange: 'TSE', type: 'Common Stock', currency: 'JPY', price: 2845, change: 35, changePercent: 1.25, sector: 'Automotive' },
-    { symbol: '6758', name: 'Sony Group Corporation', exchange: 'TSE', type: 'Common Stock', currency: 'JPY', price: 12560, change: -120, changePercent: -0.95, sector: 'Technology' },
-    { symbol: '9984', name: 'SoftBank Group Corp.', exchange: 'TSE', type: 'Common Stock', currency: 'JPY', price: 5890, change: 85, changePercent: 1.46, sector: 'Technology' },
-    { symbol: '6861', name: 'Keyence Corporation', exchange: 'TSE', type: 'Common Stock', currency: 'JPY', price: 68400, change: 450, changePercent: 0.66, sector: 'Industrial' },
+    { symbol: 'TMC', name: 'Toyota Motor Corporation', exchange: 'TSE', type: 'Common Stock', currency: 'JPY', price: 2845, change: 35, changePercent: 1.25, sector: 'Automotive' },
+    { symbol: 'SGC', name: 'Sony Group Corporation', exchange: 'TSE', type: 'Common Stock', currency: 'JPY', price: 12560, change: -120, changePercent: -0.95, sector: 'Technology' },
+    { symbol: 'SBGC', name: 'SoftBank Group Corp.', exchange: 'TSE', type: 'Common Stock', currency: 'JPY', price: 5890, change: 85, changePercent: 1.46, sector: 'Technology' },
+    { symbol: 'KC', name: 'Keyence Corporation', exchange: 'TSE', type: 'Common Stock', currency: 'JPY', price: 68400, change: 450, changePercent: 0.66, sector: 'Industrial' },
   ]
 };
 
@@ -244,7 +244,7 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
             </Row>
           </div>
 
-          {/* Stock Table */}
+          {/* Stock Dashboard */}        
           <div className="stock-dashboard">
 
             {/* News Section */}
@@ -252,7 +252,7 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
               <h5 className="text-dark">News</h5>
             </div>
             <Row xs={1} md={2} lg={4} className="g-4 mb-4">
-              {filteredStocks.slice(0, 4).map((stock) => (
+              {allStocks.slice(0, 4).map((stock) => (
                 <Col key={stock.symbol}>
                   <Card
                     className="bg-light text-dark shadow-sm h-100 stock-card"
@@ -260,7 +260,6 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
                     style={{ cursor: 'pointer' }}
                   >
                     <Card.Body>
-                      {/* Top Row: Symbol + Name + Percentage */}
                       <div className="d-flex justify-content-between align-items-center mb-3">
                         <div>
                           <div className="fw-bold">{stock.symbol}</div>
@@ -270,7 +269,6 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
                           {stock.changePercent >= 0 ? '+' : ''}{stock.changePercent.toFixed(2)}%
                         </div>
                       </div>
-                      {/* No button here */}
                     </Card.Body>
                   </Card>
                 </Col>
@@ -282,7 +280,7 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
               <h5 className="text-dark">Trending</h5>
             </div>
             <Row xs={1} md={2} lg={4} className="g-4 mb-4">
-              {filteredStocks.slice(4, 8).map((stock) => (
+              {allStocks.slice(4, 8).map((stock) => (
                 <Col key={stock.symbol}>
                   <Card
                     className="bg-light text-dark shadow-sm h-100 stock-card"
@@ -290,7 +288,6 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
                     style={{ cursor: 'pointer' }}
                   >
                     <Card.Body>
-                      {/* Top Row: Symbol + Name + Percentage */}
                       <div className="d-flex justify-content-between align-items-center mb-3">
                         <div>
                           <div className="fw-bold">{stock.symbol}</div>
@@ -301,12 +298,11 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
                         </div>
                       </div>
 
-                      {/* Bottom Row: Watch Market Button */}
                       <div className="d-flex justify-content-center">
                         <Button
                           className="btn btn-sm px-4 rounded-pill btn-primary"
                           onClick={(e) => {
-                            e.stopPropagation(); // prevent card click
+                            e.stopPropagation();
                             navigate(`/stock/${stock.symbol}`);
                           }}
                         >
@@ -327,6 +323,7 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
                   type="text"
                   className="form-control form-control-sm"
                   placeholder="Search stocks..."
+                  value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
@@ -338,29 +335,35 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
                   <Table hover className="mb-0 stocks-table text-dark">
                     <thead>
                       <tr>
-                        <th>Name</th>
-                        <th className="text-end">Price</th>
-                        <th className="text-end">Change</th>
+                        <th onClick={() => handleSort('symbol')}>Name</th>
+                        <th className="text-end" onClick={() => handleSort('price')}>Price</th>
+                        <th className="text-end" onClick={() => handleSort('change')}>Change</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {filteredStocks.slice(8).map((stock) => (
-                        <tr
-                          key={stock.symbol}
-                          onClick={() => navigate(`/stock/${stock.symbol}`)}
-                          style={{ cursor: 'pointer' }}
-                        >
-                          <td className="fw-bold text-dark">
-                            {stock.symbol} <small className="text-muted">{stock.name}</small>
-                          </td>
-                          <td className="text-end">
-                            {getCurrencySymbol(stock.currency)}{stock.price.toFixed(2)}
-                          </td>
-                          <td className={`text-end ${stock.changePercent >= 0 ? 'text-success' : 'text-danger'}`}>
-                            {stock.changePercent >= 0 ? '+' : ''}{stock.changePercent.toFixed(2)}%
-                          </td>
-                        </tr>
-                      ))}
+                      {filteredStocks
+                        .filter((stock) =>
+                          searchTerm === "" ||
+                          stock.symbol.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          stock.name.toLowerCase().includes(searchTerm.toLowerCase())
+                        )
+                        .map((stock) => (
+                          <tr
+                            key={stock.symbol}
+                            onClick={() => navigate(`/stock/${stock.symbol}`)}
+                            style={{ cursor: 'pointer' }}
+                          >
+                            <td className="fw-bold text-dark">
+                              {stock.symbol} <small className="text-muted">{stock.name}</small>
+                            </td>
+                            <td className="text-end">
+                              {getCurrencySymbol(stock.currency)}{stock.price.toFixed(2)}
+                            </td>
+                            <td className={`text-end ${stock.changePercent >= 0 ? 'text-success' : 'text-danger'}`}>
+                              {stock.changePercent >= 0 ? '+' : ''}{stock.changePercent.toFixed(2)}%
+                            </td>
+                          </tr>
+                        ))}
                     </tbody>
                   </Table>
                 </div>
