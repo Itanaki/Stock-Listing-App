@@ -339,3 +339,114 @@ th[style*="cursor: pointer"]:hover {
 .stocks-table td {
   border: none !important; 
 }
+
+/* ============================
+   PROFILE PAGE ENHANCEMENTS
+   ============================ */
+
+/* Profile Avatar Hover Effect */
+.profile-avatar {
+  transition: all 0.3s ease;
+}
+
+.profile-avatar:hover {
+  transform: scale(1.05);
+}
+
+/* Profile Card Sections */
+.profile-section {
+  transition: background-color 0.2s ease;
+}
+
+.profile-section:hover {
+  background-color: #f8f9fa;
+}
+
+/* Profile Form Labels */
+.fw-500 {
+  font-weight: 500;
+}
+
+/* Enhanced Input Groups */
+.input-group .input-group-text {
+  background-color: #fff;
+  border-right: 1px solid #dee2e6;
+  color: #6c757d;
+  min-width: 45px;
+  justify-content: center;
+}
+
+.input-group .form-control:disabled {
+  border-left: 1px solid #dee2e6;
+}
+
+/* Modal Enhancements */
+.profile-modal .modal-content {
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+}
+
+.profile-modal .modal-header {
+  padding: 1.5rem 1.5rem 1rem;
+}
+
+.profile-modal .modal-title {
+  font-size: 1.25rem;
+}
+
+.profile-modal .modal-body {
+  padding: 1rem 1.5rem;
+}
+
+.profile-modal .modal-footer {
+  padding: 1rem 1.5rem 1.5rem;
+}
+
+.profile-modal .close {
+  opacity: 0.5;
+  transition: opacity 0.2s ease;
+}
+
+.profile-modal .close:hover {
+  opacity: 1;
+}
+
+/* Alert Enhancements */
+.alert {
+  border-radius: 8px;
+  border-left: 4px solid;
+}
+
+.alert-success {
+  border-left-color: #198754;
+  background-color: #d1e7dd;
+}
+
+.alert-danger {
+  border-left-color: #dc3545;
+  background-color: #f8d7da;
+}
+
+/* Rounded Pill Buttons */
+.btn.rounded-pill {
+  padding: 0.5rem 1.25rem;
+  font-weight: 500;
+}
+
+/* Icon spacing in buttons */
+.btn i {
+  font-size: 0.9rem;
+}
+
+/* Security Section Hover */
+.bg-light.rounded:hover {
+  background-color: #e9ecef !important;
+  transition: background-color 0.2s ease;
+}
+
+/* Profile Page Background */
+.profile-page-bg {
+  background: linear-gradient(135deg, #f5f7fa 0%, #e7f3ff 100%);
+  min-height: 100vh;
+}

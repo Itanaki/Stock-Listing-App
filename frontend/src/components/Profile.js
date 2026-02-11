@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Container, Card, Form, Button, Row, Col, Alert, Modal } from "react-bootstrap";
+import { Container, Card, Form, Button, Row, Col, Alert, Modal, InputGroup } from "react-bootstrap";
 import { useAuth } from "../context/AuthContext";
 
 const Profile = () => {
@@ -35,7 +35,8 @@ const Profile = () => {
         setUser(updatedUser);
         localStorage.setItem('user', JSON.stringify(updatedUser));
         setIsEditing(false);
-        setMessage({ type: "success", text: "Profile updated!" });
+        setMessage({ type: "success", text: "Profile updated successfully!" });
+        setTimeout(() => setMessage({ type: "", text: "" }), 3000);
       }
     } catch (err) { setMessage({ type: "danger", text: "Error updating profile" }); }
   };
@@ -61,97 +62,267 @@ const Profile = () => {
         setShowModal(false);
         setPwdData({ oldPassword: "", newPassword: "", confirmPassword: "" });
         setMessage({ type: "success", text: "Password changed successfully!" });
+        setTimeout(() => setMessage({ type: "", text: "" }), 3000);
       } else {
         alert(result.error);
       }
     } catch (err) { alert("Error changing password"); }
   };
 
+  const getInitials = (username) => {
+    return username ? username.substring(0, 2).toUpperCase() : "U";
+  };
+
   return (
-    <Container className="py-5">
-      <Row className="justify-content-center">
-        <Col md={6}>
-          {message.text && <Alert variant={message.type}>{message.text}</Alert>}
-          <Card className="shadow-sm border-0">
-            <Card.Body className="p-4">
-              <h2 className="mb-4 fw-bold">User Profile</h2>
-              <Form onSubmit={handleProfileSave}>
-                <Form.Group className="mb-3">
-                  <Form.Label>Username</Form.Label>
-                  <Form.Control 
-                    name="username" 
-                    value={formData.username} 
-                    onChange={(e) => setFormData({...formData, username: e.target.value})}
-                    disabled={!isEditing}
-                    style={{ backgroundColor: !isEditing ? "#e9ecef" : "#fff" }}
-                  />
-                </Form.Group>
-                <Form.Group className="mb-4">
-                  <Form.Label>Email</Form.Label>
-                  <Form.Control 
-                    name="email" 
-                    value={formData.email} 
-                    onChange={(e) => setFormData({...formData, email: e.target.value})}
-                    disabled={!isEditing}
-                    style={{ backgroundColor: !isEditing ? "#e9ecef" : "#fff" }}
-                  />
-                </Form.Group>
+    <Container fluid className="py-4" style={{ backgroundColor: '#f5f7fa', minHeight: '100vh' }}>
+      <Container className="py-4">
+        <Row className="justify-content-center">
+          <Col lg={8} xl={7}>
+            {/* Page Header */}
+            <div className="mb-4">
+              <h2 className="fw-bold mb-1">My Profile</h2>
+              <p className="text-muted">Manage your account information and settings</p>
+            </div>
 
-                <div className="d-flex justify-content-between">
-                  <div>
-                    {!isEditing ? (
-                      <Button variant="primary" onClick={() => setIsEditing(true)}>Edit Profile</Button>
-                    ) : (
-                      <>
-                        <Button variant="success" type="submit" disabled={!isDataChanged} className="me-2">Save</Button>
-                        <Button variant="secondary" onClick={() => setIsEditing(false)}>Cancel</Button>
-                      </>
-                    )}
+            {message.text && (
+              <Alert 
+                variant={message.type} 
+                dismissible 
+                onClose={() => setMessage({ type: "", text: "" })}
+                className="shadow-sm border-0"
+              >
+                <i className={`bi bi-${message.type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2`}></i>
+                {message.text}
+              </Alert>
+            )}
+
+            {/* Profile Card */}
+            <Card className="shadow-sm border-0 mb-4">
+              <Card.Body className="p-4">
+                {/* Profile Header with Avatar */}
+                <div className="d-flex align-items-center mb-4 pb-4 border-bottom">
+                  <div 
+                    className="rounded-circle d-flex align-items-center justify-content-center me-3"
+                    style={{
+                      width: '80px',
+                      height: '80px',
+                      backgroundColor: '#e7f3ff',
+                      fontSize: '1.75rem',
+                      fontWeight: '600',
+                      color: '#0d6efd'
+                    }}
+                  >
+                    {getInitials(user?.username)}
                   </div>
-                  <Button variant="outline-danger" onClick={() => setShowModal(true)}>Change Password</Button>
+                  <div className="flex-grow-1">
+                    <h4 className="mb-1 fw-bold">{user?.username}</h4>
+                    <p className="text-muted mb-0">
+                      <i className="bi bi-envelope me-2"></i>
+                      {user?.email}
+                    </p>
+                  </div>
+                  {!isEditing && (
+                    <Button 
+                      variant="outline-primary" 
+                      onClick={() => setIsEditing(true)}
+                      className="rounded-pill px-3"
+                    >
+                      <i className="bi bi-pencil me-2"></i>
+                      Edit Profile
+                    </Button>
+                  )}
                 </div>
-              </Form>
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
 
-      {/* Password Change Modal */}
-      <Modal show={showModal} onHide={() => setShowModal(false)} centered>
-        <Modal.Header closeButton>
-          <Modal.Title>Change Password</Modal.Title>
+                {/* Profile Form */}
+                <Form onSubmit={handleProfileSave}>
+                  <h6 className="fw-bold mb-3 text-uppercase text-muted" style={{ fontSize: '0.85rem' }}>
+                    <i className="bi bi-person-circle me-2"></i>
+                    Account Information
+                  </h6>
+
+                  <Row>
+                    <Col md={6}>
+                      <Form.Group className="mb-3">
+                        <Form.Label className="fw-500 small">Username</Form.Label>
+                        <InputGroup>
+                          <InputGroup.Text className="bg-white">
+                            <i className="bi bi-person"></i>
+                          </InputGroup.Text>
+                          <Form.Control 
+                            name="username" 
+                            value={formData.username} 
+                            onChange={(e) => setFormData({...formData, username: e.target.value})}
+                            disabled={!isEditing}
+                            style={{ backgroundColor: !isEditing ? "#f8f9fa" : "#fff" }}
+                            placeholder="Enter username"
+                          />
+                        </InputGroup>
+                      </Form.Group>
+                    </Col>
+                    <Col md={6}>
+                      <Form.Group className="mb-3">
+                        <Form.Label className="fw-500 small">Email Address</Form.Label>
+                        <InputGroup>
+                          <InputGroup.Text className="bg-white">
+                            <i className="bi bi-envelope"></i>
+                          </InputGroup.Text>
+                          <Form.Control 
+                            name="email" 
+                            type="email"
+                            value={formData.email} 
+                            onChange={(e) => setFormData({...formData, email: e.target.value})}
+                            disabled={!isEditing}
+                            style={{ backgroundColor: !isEditing ? "#f8f9fa" : "#fff" }}
+                            placeholder="Enter email"
+                          />
+                        </InputGroup>
+                      </Form.Group>
+                    </Col>
+                  </Row>
+
+                  {isEditing && (
+                    <div className="d-flex gap-2 mt-4 pt-3 border-top">
+                      <Button 
+                        variant="primary" 
+                        type="submit" 
+                        disabled={!isDataChanged}
+                        className="px-4"
+                      >
+                        <i className="bi bi-check-lg me-2"></i>
+                        Save Changes
+                      </Button>
+                      <Button 
+                        variant="outline-secondary" 
+                        onClick={() => {
+                          setIsEditing(false);
+                          setFormData({ username: user?.username || "", email: user?.email || "" });
+                        }}
+                        className="px-4"
+                      >
+                        <i className="bi bi-x-lg me-2"></i>
+                        Cancel
+                      </Button>
+                    </div>
+                  )}
+                </Form>
+              </Card.Body>
+            </Card>
+
+            {/* Security Card */}
+            <Card className="shadow-sm border-0">
+              <Card.Body className="p-4">
+                <h6 className="fw-bold mb-3 text-uppercase text-muted" style={{ fontSize: '0.85rem' }}>
+                  <i className="bi bi-shield-lock me-2"></i>
+                  Security Settings
+                </h6>
+                <div className="d-flex justify-content-between align-items-center p-3 bg-light rounded">
+                  <div>
+                    <h6 className="mb-1 fw-bold">Password</h6>
+                    <p className="text-muted mb-0 small">Update your password to keep your account secure</p>
+                  </div>
+                  <Button 
+                    variant="outline-primary" 
+                    onClick={() => setShowModal(true)}
+                    className="rounded-pill px-3"
+                  >
+                    <i className="bi bi-key me-2"></i>
+                    Change Password
+                  </Button>
+                </div>
+              </Card.Body>
+            </Card>
+          </Col>
+        </Row>
+      </Container>
+
+      {/* Enhanced Password Change Modal */}
+      <Modal 
+        show={showModal} 
+        onHide={() => setShowModal(false)} 
+        centered
+        className="profile-modal"
+      >
+        <Modal.Header closeButton className="border-0 pb-0">
+          <Modal.Title className="fw-bold">
+            <i className="bi bi-shield-lock me-2 text-primary"></i>
+            Change Password
+          </Modal.Title>
         </Modal.Header>
         <Form onSubmit={handlePasswordChange}>
-          <Modal.Body>
+          <Modal.Body className="px-4 pb-4">
+            <p className="text-muted small mb-4">
+              Please enter your current password and choose a new secure password.
+            </p>
+            
             <Form.Group className="mb-3">
-              <Form.Label>Current Password</Form.Label>
-              <Form.Control 
-                type="password" 
-                required 
-                onChange={(e) => setPwdData({...pwdData, oldPassword: e.target.value})}
-              />
+              <Form.Label className="fw-500 small">Current Password</Form.Label>
+              <InputGroup>
+                <InputGroup.Text className="bg-white">
+                  <i className="bi bi-lock"></i>
+                </InputGroup.Text>
+                <Form.Control 
+                  type="password" 
+                  required 
+                  placeholder="Enter current password"
+                  onChange={(e) => setPwdData({...pwdData, oldPassword: e.target.value})}
+                  value={pwdData.oldPassword}
+                />
+              </InputGroup>
             </Form.Group>
-            <hr />
+
+            <div className="border-top my-4"></div>
+
             <Form.Group className="mb-3">
-              <Form.Label>New Password</Form.Label>
-              <Form.Control 
-                type="password" 
-                required 
-                onChange={(e) => setPwdData({...pwdData, newPassword: e.target.value})}
-              />
+              <Form.Label className="fw-500 small">New Password</Form.Label>
+              <InputGroup>
+                <InputGroup.Text className="bg-white">
+                  <i className="bi bi-key"></i>
+                </InputGroup.Text>
+                <Form.Control 
+                  type="password" 
+                  required 
+                  placeholder="Enter new password"
+                  onChange={(e) => setPwdData({...pwdData, newPassword: e.target.value})}
+                  value={pwdData.newPassword}
+                />
+              </InputGroup>
             </Form.Group>
+
             <Form.Group className="mb-3">
-              <Form.Label>Confirm New Password</Form.Label>
-              <Form.Control 
-                type="password" 
-                required 
-                onChange={(e) => setPwdData({...pwdData, confirmPassword: e.target.value})}
-              />
+              <Form.Label className="fw-500 small">Confirm New Password</Form.Label>
+              <InputGroup>
+                <InputGroup.Text className="bg-white">
+                  <i className="bi bi-check-circle"></i>
+                </InputGroup.Text>
+                <Form.Control 
+                  type="password" 
+                  required 
+                  placeholder="Confirm new password"
+                  onChange={(e) => setPwdData({...pwdData, confirmPassword: e.target.value})}
+                  value={pwdData.confirmPassword}
+                />
+              </InputGroup>
             </Form.Group>
           </Modal.Body>
-          <Modal.Footer>
-            <Button variant="secondary" onClick={() => setShowModal(false)}>Close</Button>
-            <Button variant="primary" type="submit">Update Password</Button>
+          <Modal.Footer className="border-0 px-4 pb-4 pt-0">
+            <Button 
+              variant="outline-secondary" 
+              onClick={() => {
+                setShowModal(false);
+                setPwdData({ oldPassword: "", newPassword: "", confirmPassword: "" });
+              }}
+              className="px-4"
+            >
+              Cancel
+            </Button>
+            <Button 
+              variant="primary" 
+              type="submit"
+              className="px-4"
+            >
+              <i className="bi bi-check-lg me-2"></i>
+              Update Password
+            </Button>
           </Modal.Footer>
         </Form>
       </Modal>
