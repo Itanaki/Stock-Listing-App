@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Container, Row, Col, Form, Card, Button, InputGroup, Table, Accordion } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 
 // Sample stock data with prices
 const sampleStocks = {
@@ -43,6 +44,7 @@ const sampleStocks = {
 const StockListing = ({ favorites = [], toggleFavorite }) => {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const { colors } = useTheme();
   const [selectedCountry, setSelectedCountry] = useState('United States');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedFilter, setSelectedFilter] = useState('All');
@@ -112,7 +114,7 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
   };
 
   return (
-    <Container fluid className="py-4 bg-light min-vh-100">
+    <Container fluid className="py-4 min-vh-100" style={{ backgroundColor: colors.background }}>
       <Row>
         {/* Sidebar */}
         <Col lg={3} xl={2} className="mb-4">
@@ -225,7 +227,7 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
             <Row className="mb-3">
               <Col md={8} lg={6}>
                 <InputGroup>
-                  <InputGroup.Text className="bg-white">
+                  <InputGroup.Text>
                     <i className="bi bi-search"></i>
                   </InputGroup.Text>
                   <Form.Control
@@ -249,15 +251,15 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
 
             {/* News Section */}
             <div className="d-flex justify-content-between align-items-center mb-3">
-              <h5 className="text-dark">News</h5>
+              <h5 style={{ color: colors.text }}>News</h5>
             </div>
             <Row xs={1} md={2} lg={4} className="g-4 mb-4">
               {allStocks.slice(0, 4).map((stock) => (
                 <Col key={stock.symbol}>
                   <Card
-                    className="bg-light text-dark shadow-sm h-100 stock-card"
+                    className="shadow-sm h-100 stock-card"
                     onClick={() => navigate(`/stock/${stock.symbol}`)}
-                    style={{ cursor: 'pointer' }}
+                    style={{ cursor: 'pointer', backgroundColor: colors.cardBackground, color: colors.text }}
                   >
                     <Card.Body>
                       <div className="d-flex justify-content-between align-items-center mb-3">
@@ -277,15 +279,15 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
 
             {/* Trending Section */}
             <div className="d-flex justify-content-between align-items-center mb-3">
-              <h5 className="text-dark">Trending</h5>
+              <h5 style={{ color: colors.text }}>Trending</h5>
             </div>
             <Row xs={1} md={2} lg={4} className="g-4 mb-4">
               {allStocks.slice(4, 8).map((stock) => (
                 <Col key={stock.symbol}>
                   <Card
-                    className="bg-light text-dark shadow-sm h-100 stock-card"
+                    className="shadow-sm h-100 stock-card"
                     onClick={() => navigate(`/stock/${stock.symbol}`)}
-                    style={{ cursor: 'pointer' }}
+                    style={{ cursor: 'pointer', backgroundColor: colors.cardBackground, color: colors.text }}
                   >
                     <Card.Body>
                       <div className="d-flex justify-content-between align-items-center mb-3">
@@ -317,7 +319,7 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
 
             {/* All Stocks Section */}
             <div className="d-flex justify-content-between align-items-center mb-3">
-              <h5 className="text-dark mb-0">All Stocks</h5>
+              <h5 className="mb-0" style={{ color: colors.text }}>All Stocks</h5>
               <div className="search-bar">
                 <input
                   type="text"
@@ -329,10 +331,10 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
               </div>
             </div>
 
-            <Card className="shadow-sm border-0 bg-transparent text-dark">
+            <Card className="shadow-sm border-0">
               <Card.Body className="p-0">
                 <div className="table-responsive">
-                  <Table hover className="mb-0 stocks-table text-dark">
+                  <Table hover className="mb-0 stocks-table">
                     <thead>
                       <tr>
                         <th onClick={() => handleSort('symbol')}>Name</th>
@@ -353,7 +355,7 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
                             onClick={() => navigate(`/stock/${stock.symbol}`)}
                             style={{ cursor: 'pointer' }}
                           >
-                            <td className="fw-bold text-dark">
+                            <td className="fw-bold">
                               {stock.symbol} <small className="text-muted">{stock.name}</small>
                             </td>
                             <td className="text-end">

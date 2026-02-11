@@ -3,12 +3,14 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Container, Row, Col, Form, Button, Alert } from 'react-bootstrap';
 import { userAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import './Auth.css';
 
 const SignIn = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuth();
+  const { isDarkMode, toggleTheme } = useTheme();
   const [formData, setFormData] = useState({
     email: '',
     password: ''
@@ -61,9 +63,24 @@ const SignIn = () => {
 
   return (
     <Container fluid className="auth-container">
+      {/* Theme Toggle Button */}
+      <Button
+        variant="outline-secondary"
+        className="position-absolute top-0 end-0 m-3"
+        onClick={toggleTheme}
+        style={{ zIndex: 1000 }}
+        title={isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+      >
+        <i className={`bi bi-${isDarkMode ? 'sun' : 'moon'}-fill`}></i>
+      </Button>
+      
       <Row className="min-vh-100">
         <Col md={6} className="auth-form-section d-flex align-items-center justify-content-center">
           <div className="auth-form-wrapper">
+            <div className="text-center mb-4">
+              <h1 className="display-4 fw-bold mb-0" style={{color: '#000'}}>Stonks</h1>
+              <p className="text-muted small">Your Stock Trading Platform</p>
+            </div>
             <h2 className="auth-title">Sign In</h2>
             <p className="auth-subtitle text-muted">Enter your email and password to Sign In.</p>
 
@@ -113,6 +130,11 @@ const SignIn = () => {
 
         <Col md={6} className="auth-image-section d-none d-md-block">
           <div className="auth-image-content">
+            <img 
+              src={`${process.env.PUBLIC_URL}/stonks-image.jpg`}
+              alt="stonks"
+              className="stonks-auth-image"
+            />
             <div className="auth-pattern"></div>
           </div>
         </Col>

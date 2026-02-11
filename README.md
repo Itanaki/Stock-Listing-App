@@ -1,11 +1,11 @@
-# Stock Listing App
+# stonks
 
 ## Installation
 
 ### 1. Clone the repository
 ```bash
 git clone <repository-url>
-cd stock-listing-app
+cd stonks
 ```
 
 ### 2. Install Backend Dependencies

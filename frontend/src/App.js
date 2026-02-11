@@ -14,6 +14,7 @@ import SignUp from "./pages/SignUp";
 import { UserOnlyRoute, AdminOnlyRoute } from "./components/ProtectedRoute";
 
 import { AuthProvider } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
 import FavoritesManager from "./components/FavoritesManager";
 
 function AppContent() {
@@ -94,7 +95,9 @@ function AppContent() {
 export default function App() {
   return (
     <AuthProvider>
-      <AppContent />
+      <ThemeProvider>
+        <AppContent />
+      </ThemeProvider>
     </AuthProvider>
   );
 }

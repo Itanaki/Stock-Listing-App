@@ -1,7 +1,7 @@
 {
-  "name": "stock-listing-app-monorepo",
+  "name": "stonks-monorepo",
   "version": "1.0.0",
-  "description": "Stock Listing App - Full Stack Application",
+  "description": "stonks - Full Stack Application",
   "scripts": {
     "install-all": "cd backend && npm install && cd ../frontend && npm install",
     "dev": "concurrently \"cd backend && npm run dev\" \"cd frontend && npm start\"",
@@ -11,7 +11,7 @@
   "keywords": [
     "react",
     "express",
-    "stock-listing",
+    "stonks",
     "authentication"
   ],
   "author": "",

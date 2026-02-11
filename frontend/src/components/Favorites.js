@@ -2,6 +2,7 @@ import React from 'react';
 import { Container, Row, Col, Card, Button, Badge, Alert, Table } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 
 // Import the same stock data from all countries
 const allStocksData = {
@@ -43,6 +44,7 @@ const allStocksData = {
 const Favorites = ({ favorites = [], toggleFavorite }) => {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const { colors } = useTheme();
 
   // Flatten all stocks into a single array
   const allStocks = Object.values(allStocksData).flat();

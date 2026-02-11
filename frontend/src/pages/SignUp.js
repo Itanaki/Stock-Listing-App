@@ -3,11 +3,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Form, Button, Alert } from 'react-bootstrap';
 import { userAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import './Auth.css';
 
 const SignUp = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
+  const { isDarkMode, toggleTheme } = useTheme();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -52,15 +54,35 @@ const SignUp = () => {
 
   return (
     <Container fluid className="auth-container">
+      {/* Theme Toggle Button */}
+      <Button
+        variant="outline-secondary"
+        className="position-absolute top-0 end-0 m-3"
+        onClick={toggleTheme}
+        style={{ zIndex: 1000 }}
+        title={isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+      >
+        <i className={`bi bi-${isDarkMode ? 'sun' : 'moon'}-fill`}></i>
+      </Button>
+      
       <Row className="min-vh-100">
         <Col md={6} className="auth-image-section d-none d-md-block order-md-1">
           <div className="auth-image-content">
+            <img 
+              src={`${process.env.PUBLIC_URL}/stonks-image.jpg`}
+              alt="stonks"
+              className="stonks-auth-image"
+            />
             <div className="auth-pattern"></div>
           </div>
         </Col>
 
         <Col md={6} className="auth-form-section d-flex align-items-center justify-content-center order-md-2">
           <div className="auth-form-wrapper">
+            <div className="text-center mb-4">
+              <h1 className="display-4 fw-bold mb-0" style={{color: '#000'}}>Stonks</h1>
+              <p className="text-muted small">Your Stock Trading Platform</p>
+            </div>
             <h2 className="auth-title">Join Us Today</h2>
             <p className="auth-subtitle text-muted">Enter your email and password to register.</p>
 

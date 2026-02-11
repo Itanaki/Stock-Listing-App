@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { Container, Card, Form, Button, Row, Col, Alert, Modal, InputGroup } from "react-bootstrap";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 
 const Profile = () => {
   const { user, setUser } = useAuth();
+  const { colors } = useTheme();
   const [isEditing, setIsEditing] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [message, setMessage] = useState({ type: "", text: "" });

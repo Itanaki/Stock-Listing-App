@@ -9,9 +9,11 @@ import {
 } from "react-bootstrap";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 
 const NavigationBar = ({ favoritesCount = 0 }) => {
   const { user, isAuthenticated, logout } = useAuth();
+  const { isDarkMode, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -29,7 +31,7 @@ const NavigationBar = ({ favoritesCount = 0 }) => {
           className="fw-bold d-flex align-items-center"
         >
           <i className="bi bi-graph-up-arrow me-2" />
-          Stock Listing App
+          stonks
         </Navbar.Brand>
 
         {/* Mobile toggler */}
@@ -48,7 +50,7 @@ const NavigationBar = ({ favoritesCount = 0 }) => {
                   className="d-flex align-items-center"
                 >
                   <i className="bi bi-list-ul me-1" />
-                  Stocks
+                  stonks
                 </Nav.Link>
 
                 <Nav.Link
@@ -77,6 +79,16 @@ const NavigationBar = ({ favoritesCount = 0 }) => {
           {/* If authenticated */}
           {/* Right actions */}
           <Nav>
+            {/* Theme Toggle */}
+            <Button
+              variant="outline-light"
+              className="me-2 d-flex align-items-center"
+              onClick={toggleTheme}
+              title={isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            >
+              <i className={`bi bi-${isDarkMode ? 'sun' : 'moon'}-fill`}></i>
+            </Button>
+
             {isAuthenticated ? (
               <Dropdown align="end">
                 {/* This toggle gets the upgraded dark styles from your CSS */}
