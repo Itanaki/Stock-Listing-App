@@ -5,52 +5,95 @@ import { userAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import './Auth.css';
+import { validateAll, isValid, validateName, validateEmail, validatePassword } from '../utils/validator';
 
 const SignUp = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
   const { isDarkMode, toggleTheme } = useTheme();
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     password: ''
   });
+
+  // NEW: field errors + touched (logic only; no style changes)
+  const [fieldErrors, setFieldErrors] = useState({ name: '', email: '', password: '' });
+  const [touched, setTouched] = useState({ name: false, email: false, password: false });
+
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setFormData({
-      ...formData,
-      [name]: type === 'checkbox' ? checked : value
-    });
-    setError(''); // Clear error on input change
+    const { name, value } = e.target;
+
+    // normalize input values without changing styles
+    let next = value;
+    if (name === 'name') next = next.replace(/\s{2,}/g, ' ');
+    if (name === 'email') next = next.trimStart().toLowerCase();
+
+    setFormData(prev => ({ ...prev, [name]: next }));
+    setError('');
+
+    // live-validate only the edited field
+    let msg = '';
+    if (name === 'name') msg = validateName(next);
+    if (name === 'email') msg = validateEmail(next);
+    if (name === 'password') msg = validatePassword(next, { name: formData.name, email: formData.email });
+    setFieldErrors(prev => ({ ...prev, [name]: msg }));
+  };
+
+  const handleBlur = (e) => {
+    const { name } = e.target;
+    setTouched(prev => ({ ...prev, [name]: true }));
+
+    let msg = '';
+    if (name === 'name') msg = validateName(formData.name);
+    if (name === 'email') msg = validateEmail(formData.email);
+    if (name === 'password') msg = validatePassword(formData.password, { name: formData.name, email: formData.email });
+    setFieldErrors(prev => ({ ...prev, [name]: msg }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    setLoading(true);
 
+    // validate all before submit
+    const allErrors = validateAll(formData);
+    setFieldErrors(allErrors);
+    setTouched({ name: true, email: true, password: true });
+
+    if (!isValid(allErrors)) return;
+
+    setLoading(true);
     try {
-      const { name, email, password } = formData;
-      const response = await userAPI.register({ name, email, password });
-      
-      // Automatically log in the user after successful registration
+      const payload = {
+        name: formData.name.trim(),
+        email: formData.email.trim().toLowerCase(),
+        password: formData.password
+      };
+      const response = await userAPI.register(payload);
+
       login(response.user, response.token);
-      
-      // Redirect to home page
-      if (response.user.isAdmin) {
-        navigate('/admin');
-      } else {
-        navigate('/');
-      }
+      navigate(response.user.isAdmin ? '/admin' : '/');
     } catch (err) {
-      setError(err.message || 'Registration failed. Please try again.');
+      setError(err?.message || 'Registration failed. Please try again.');
+      if (err?.code === 'EMAIL_TAKEN') {
+        setFieldErrors(prev => ({ ...prev, email: 'This email is already registered.' }));
+        setTouched(prev => ({ ...prev, email: true }));
+      }
     } finally {
       setLoading(false);
     }
   };
+
+  const submitDisabled =
+    loading ||
+    !formData.name ||
+    !formData.email ||
+    !formData.password ||
+    !isValid(fieldErrors);
 
   return (
     <Container fluid className="auth-container">
@@ -64,11 +107,11 @@ const SignUp = () => {
       >
         <i className={`bi bi-${isDarkMode ? 'sun' : 'moon'}-fill`}></i>
       </Button>
-      
+
       <Row className="min-vh-100">
         <Col md={6} className="auth-image-section d-none d-md-block order-md-1">
           <div className="auth-image-content">
-            <img 
+            <img
               src={`${process.env.PUBLIC_URL}/stonks-image.jpg`}
               alt="stonks"
               className="stonks-auth-image"
@@ -88,7 +131,7 @@ const SignUp = () => {
 
             {error && <Alert variant="danger">{error}</Alert>}
 
-            <Form onSubmit={handleSubmit}>
+            <Form noValidate onSubmit={handleSubmit}>
               <Form.Group className="mb-3" controlId="name">
                 <Form.Label className="text-muted small">Your name</Form.Label>
                 <Form.Control
@@ -97,9 +140,14 @@ const SignUp = () => {
                   placeholder="Your name"
                   value={formData.name}
                   onChange={handleChange}
+                  onBlur={handleBlur}
                   required
                   className="auth-input"
+                  isInvalid={touched.name && !!fieldErrors.name}
                 />
+                <Form.Control.Feedback type="invalid">
+                  {touched.name ? fieldErrors.name : ''}
+                </Form.Control.Feedback>
               </Form.Group>
 
               <Form.Group className="mb-3" controlId="email">
@@ -110,9 +158,14 @@ const SignUp = () => {
                   placeholder="Your email"
                   value={formData.email}
                   onChange={handleChange}
+                  onBlur={handleBlur}
                   required
                   className="auth-input"
+                  isInvalid={touched.email && !!fieldErrors.email}
                 />
+                <Form.Control.Feedback type="invalid">
+                  {touched.email ? fieldErrors.email : ''}
+                </Form.Control.Feedback>
               </Form.Group>
 
               <Form.Group className="mb-3" controlId="password">
@@ -123,9 +176,14 @@ const SignUp = () => {
                   placeholder="Password"
                   value={formData.password}
                   onChange={handleChange}
+                  onBlur={handleBlur}
                   required
                   className="auth-input"
+                  isInvalid={touched.password && !!fieldErrors.password}
                 />
+                <Form.Control.Feedback type="invalid">
+                  {touched.password ? fieldErrors.password : ''}
+                </Form.Control.Feedback>
               </Form.Group>
 
               <Button type="submit" className="w-100 auth-button mb-3" disabled={loading}>
