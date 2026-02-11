@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { Container, Row, Col, Card, Table, Badge, Button, Nav } from 'react-bootstrap';
 import './AdminDashboard.css';
 
 const AdminDashboard = () => {
@@ -156,188 +157,424 @@ const AdminDashboard = () => {
   };
 
   return (
-    <div className="admin-dashboard">
-      <div className="admin-header">
-        <h1>Admin Dashboard</h1>
-        <p>Welcome, {user.username || user.name}</p>
-      </div>
+    <Container fluid className="py-4" style={{ minHeight: 'calc(100vh - 56px)' }}>
+      <Container>
+        {/* Header */}
+        <Row className="mb-4">
+          <Col>
+            <h2 className="fw-bold mb-1">
+              <i className="bi bi-shield-lock me-2"></i>
+              Admin Dashboard
+            </h2>
+            <p className="text-muted">Welcome, {user?.username || user?.name}</p>
+          </Col>
+        </Row>
 
-      <div className="admin-tabs">
-        <button 
-          className={activeTab === 'overview' ? 'active' : ''}
-          onClick={() => setActiveTab('overview')}
-        >
-          Overview
-        </button>
-        <button 
-          className={activeTab === 'users' ? 'active' : ''}
-          onClick={() => setActiveTab('users')}
-        >
-          Users
-        </button>
-        <button 
-          className={activeTab === 'monitoring' ? 'active' : ''}
-          onClick={() => setActiveTab('monitoring')}
-        >
-          Monitoring
-        </button>
-      </div>
+        {/* Tabs */}
+        <Row className="mb-4">
+          <Col>
+            <Nav variant="tabs">
+              <Nav.Item>
+                <Nav.Link 
+                  active={activeTab === 'overview'}
+                  onClick={() => setActiveTab('overview')}
+                  style={{ cursor: 'pointer' }}
+                >
+                  <i className="bi bi-bar-chart me-2"></i>
+                  Overview
+                </Nav.Link>
+              </Nav.Item>
+              <Nav.Item>
+                <Nav.Link 
+                  active={activeTab === 'users'}
+                  onClick={() => setActiveTab('users')}
+                  style={{ cursor: 'pointer' }}
+                >
+                  <i className="bi bi-people me-2"></i>
+                  Users
+                </Nav.Link>
+              </Nav.Item>
+              <Nav.Item>
+                <Nav.Link 
+                  active={activeTab === 'monitoring'}
+                  onClick={() => setActiveTab('monitoring')}
+                  style={{ cursor: 'pointer' }}
+                >
+                  <i className="bi bi-activity me-2"></i>
+                  Monitoring
+                </Nav.Link>
+              </Nav.Item>
+            </Nav>
+          </Col>
+        </Row>
 
-      {loading && <div className="loading">Loading...</div>}
-      {error && <div className="error">{error}</div>}
+        {loading && (
+          <Row>
+            <Col className="text-center py-5">
+              <div className="spinner-border text-primary" role="status">
+                <span className="visually-hidden">Loading...</span>
+              </div>
+            </Col>
+          </Row>
+        )}
+        
+        {error && (
+          <Row>
+            <Col>
+              <div className="alert alert-danger">{error}</div>
+            </Col>
+          </Row>
+        )}
 
-      {activeTab === 'overview' && (
-        <div className="overview-section">
-          <h2>System Overview</h2>
-          <div className="stats-grid">
-            {stats && (
+        {/* Overview Tab */}
+        {activeTab === 'overview' && !loading && (
+          <>
+            <Row className="mb-4">
+              <Col>
+                <h4 className="mb-3">System Overview</h4>
+              </Col>
+            </Row>
+            
+            <Row className="g-3 mb-4">
+              {stats && (
+                <>
+                  <Col md={6} lg={3}>
+                    <Card className="h-100 border-0 shadow-sm">
+                      <Card.Body>
+                        <div className="d-flex align-items-center">
+                          <div className="flex-shrink-0">
+                            <div className="bg-primary bg-opacity-10 rounded p-3">
+                              <i className="bi bi-people-fill text-primary fs-4"></i>
+                            </div>
+                          </div>
+                          <div className="flex-grow-1 ms-3">
+                            <p className="text-muted mb-1 small">Total Users</p>
+                            <h3 className="mb-0 fw-bold">{stats.totalUsers}</h3>
+                          </div>
+                        </div>
+                      </Card.Body>
+                    </Card>
+                  </Col>
+                  <Col md={6} lg={3}>
+                    <Card className="h-100 border-0 shadow-sm">
+                      <Card.Body>
+                        <div className="d-flex align-items-center">
+                          <div className="flex-shrink-0">
+                            <div className="bg-warning bg-opacity-10 rounded p-3">
+                              <i className="bi bi-shield-check text-warning fs-4"></i>
+                            </div>
+                          </div>
+                          <div className="flex-grow-1 ms-3">
+                            <p className="text-muted mb-1 small">Admin Users</p>
+                            <h3 className="mb-0 fw-bold">{stats.adminUsers}</h3>
+                          </div>
+                        </div>
+                      </Card.Body>
+                    </Card>
+                  </Col>
+                  <Col md={6} lg={3}>
+                    <Card className="h-100 border-0 shadow-sm">
+                      <Card.Body>
+                        <div className="d-flex align-items-center">
+                          <div className="flex-shrink-0">
+                            <div className="bg-success bg-opacity-10 rounded p-3">
+                              <i className="bi bi-person-check text-success fs-4"></i>
+                            </div>
+                          </div>
+                          <div className="flex-grow-1 ms-3">
+                            <p className="text-muted mb-1 small">Regular Users</p>
+                            <h3 className="mb-0 fw-bold">{stats.regularUsers}</h3>
+                          </div>
+                        </div>
+                      </Card.Body>
+                    </Card>
+                  </Col>
+                  <Col md={6} lg={3}>
+                    <Card className="h-100 border-0 shadow-sm">
+                      <Card.Body>
+                        <div className="d-flex align-items-center">
+                          <div className="flex-shrink-0">
+                            <div className="bg-info bg-opacity-10 rounded p-3">
+                              <i className="bi bi-person-plus text-info fs-4"></i>
+                            </div>
+                          </div>
+                          <div className="flex-grow-1 ms-3">
+                            <p className="text-muted mb-1 small">Recent (7d)</p>
+                            <h3 className="mb-0 fw-bold">{stats.recentUsers}</h3>
+                          </div>
+                        </div>
+                      </Card.Body>
+                    </Card>
+                  </Col>
+                </>
+              )}
+            </Row>
+
+            {systemHealth && (
+              <Row>
+                <Col>
+                  <Card className="border-0 shadow-sm">
+                    <Card.Body>
+                      <h5 className="card-title mb-3">
+                        <i className="bi bi-heart-pulse me-2"></i>
+                        System Health
+                      </h5>
+                      <Row>
+                        <Col md={3}>
+                          <p className="mb-2">
+                            <strong>Status:</strong>{' '}
+                            <Badge bg="success">{systemHealth.status}</Badge>
+                          </p>
+                        </Col>
+                        <Col md={3}>
+                          <p className="mb-2">
+                            <strong>Uptime:</strong> {formatUptime(systemHealth.uptime)}
+                          </p>
+                        </Col>
+                        <Col md={3}>
+                          <p className="mb-2">
+                            <strong>Memory Used:</strong> {systemHealth.memory.heapUsed}
+                          </p>
+                        </Col>
+                        <Col md={3}>
+                          <p className="mb-2">
+                            <strong>Total Memory:</strong> {systemHealth.memory.heapTotal}
+                          </p>
+                        </Col>
+                      </Row>
+                    </Card.Body>
+                  </Card>
+                </Col>
+              </Row>
+            )}
+          </>
+        )}
+
+        {/* Users Tab */}
+        {activeTab === 'users' && !loading && (
+          <>
+            <Row className="mb-3">
+              <Col>
+                <h4 className="mb-3">User Management</h4>
+              </Col>
+            </Row>
+            <Row>
+              <Col>
+                <Card className="border-0 shadow-sm">
+                  <Card.Body className="p-0">
+                    <div className="table-responsive">
+                      <Table hover className="mb-0">
+                        <thead className="table-light">
+                          <tr>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Favorites</th>
+                            <th>Created</th>
+                            <th className="text-end">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {users.map(u => (
+                            <tr key={u._id}>
+                              <td className="align-middle">
+                                <i className="bi bi-person-circle me-2 text-muted"></i>
+                                {u.username}
+                              </td>
+                              <td className="align-middle">{u.email}</td>
+                              <td className="align-middle">
+                                <Badge bg={u.isAdmin ? 'warning' : 'secondary'}>
+                                  {u.isAdmin ? 'Admin' : 'User'}
+                                </Badge>
+                              </td>
+                              <td className="align-middle">{u.favorites?.length || 0}</td>
+                              <td className="align-middle">
+                                {new Date(u.createdAt).toLocaleDateString()}
+                              </td>
+                              <td className="align-middle text-end">
+                                <Button 
+                                  variant="outline-primary"
+                                  size="sm"
+                                  className="me-2"
+                                  onClick={() => handleToggleAdmin(u._id, u.isAdmin)}
+                                  disabled={u._id === user._id || u._id === user.id}
+                                >
+                                  <i className="bi bi-shield-check me-1"></i>
+                                  {u.isAdmin ? 'Remove Admin' : 'Make Admin'}
+                                </Button>
+                                <Button 
+                                  variant="outline-danger"
+                                  size="sm"
+                                  onClick={() => handleDeleteUser(u._id)}
+                                  disabled={u._id === user._id || u._id === user.id}
+                                >
+                                  <i className="bi bi-trash me-1"></i>
+                                  Delete
+                                </Button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </Table>
+                    </div>
+                  </Card.Body>
+                </Card>
+              </Col>
+            </Row>
+          </>
+        )}
+
+        {/* Monitoring Tab */}
+        {activeTab === 'monitoring' && !loading && (
+          <>
+            <Row className="mb-3">
+              <Col>
+                <h4 className="mb-3">API Usage & Performance</h4>
+              </Col>
+            </Row>
+            
+            {apiUsage && (
               <>
-                <div className="stat-card">
-                  <h3>Total Users</h3>
-                  <p className="stat-number">{stats.totalUsers}</p>
-                </div>
-                <div className="stat-card">
-                  <h3>Admin Users</h3>
-                  <p className="stat-number">{stats.adminUsers}</p>
-                </div>
-                <div className="stat-card">
-                  <h3>Regular Users</h3>
-                  <p className="stat-number">{stats.regularUsers}</p>
-                </div>
-                <div className="stat-card">
-                  <h3>Recent Users (7d)</h3>
-                  <p className="stat-number">{stats.recentUsers}</p>
-                </div>
+                <Row className="g-3 mb-4">
+                  <Col md={6} lg={3}>
+                    <Card className="h-100 border-0 shadow-sm">
+                      <Card.Body>
+                        <div className="d-flex align-items-center">
+                          <div className="flex-shrink-0">
+                            <div className="bg-primary bg-opacity-10 rounded p-3">
+                              <i className="bi bi-globe text-primary fs-4"></i>
+                            </div>
+                          </div>
+                          <div className="flex-grow-1 ms-3">
+                            <p className="text-muted mb-1 small">Total Requests</p>
+                            <h3 className="mb-0 fw-bold">{apiUsage.totalRequests}</h3>
+                          </div>
+                        </div>
+                      </Card.Body>
+                    </Card>
+                  </Col>
+                  <Col md={6} lg={3}>
+                    <Card className="h-100 border-0 shadow-sm">
+                      <Card.Body>
+                        <div className="d-flex align-items-center">
+                          <div className="flex-shrink-0">
+                            <div className="bg-info bg-opacity-10 rounded p-3">
+                              <i className="bi bi-calendar-check text-info fs-4"></i>
+                            </div>
+                          </div>
+                          <div className="flex-grow-1 ms-3">
+                            <p className="text-muted mb-1 small">Requests Today</p>
+                            <h3 className="mb-0 fw-bold">{apiUsage.requestsToday}</h3>
+                          </div>
+                        </div>
+                      </Card.Body>
+                    </Card>
+                  </Col>
+                  <Col md={6} lg={3}>
+                    <Card className="h-100 border-0 shadow-sm">
+                      <Card.Body>
+                        <div className="d-flex align-items-center">
+                          <div className="flex-shrink-0">
+                            <div className="bg-success bg-opacity-10 rounded p-3">
+                              <i className="bi bi-speedometer2 text-success fs-4"></i>
+                            </div>
+                          </div>
+                          <div className="flex-grow-1 ms-3">
+                            <p className="text-muted mb-1 small">Avg Response</p>
+                            <h3 className="mb-0 fw-bold">{apiUsage.averageResponseTime}</h3>
+                          </div>
+                        </div>
+                      </Card.Body>
+                    </Card>
+                  </Col>
+                  <Col md={6} lg={3}>
+                    <Card className="h-100 border-0 shadow-sm">
+                      <Card.Body>
+                        <div className="d-flex align-items-center">
+                          <div className="flex-shrink-0">
+                            <div className="bg-danger bg-opacity-10 rounded p-3">
+                              <i className="bi bi-exclamation-triangle text-danger fs-4"></i>
+                            </div>
+                          </div>
+                          <div className="flex-grow-1 ms-3">
+                            <p className="text-muted mb-1 small">Error Rate</p>
+                            <h3 className="mb-0 fw-bold">{apiUsage.errorRate}</h3>
+                          </div>
+                        </div>
+                      </Card.Body>
+                    </Card>
+                  </Col>
+                </Row>
+
+                <Row className="mb-4">
+                  <Col>
+                    <Card className="border-0 shadow-sm">
+                      <Card.Body>
+                        <h5 className="card-title mb-3">
+                          <i className="bi bi-bar-chart-line me-2"></i>
+                          Top API Endpoints
+                        </h5>
+                        <Table hover className="mb-0">
+                          <thead className="table-light">
+                            <tr>
+                              <th>Endpoint</th>
+                              <th className="text-end">Requests</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {apiUsage.topEndpoints.map((endpoint, idx) => (
+                              <tr key={idx}>
+                                <td>
+                                  <code className="text-primary">{endpoint.endpoint}</code>
+                                </td>
+                                <td className="text-end">
+                                  <Badge bg="light" text="dark">{endpoint.count}</Badge>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </Table>
+                      </Card.Body>
+                    </Card>
+                  </Col>
+                </Row>
               </>
             )}
-          </div>
 
-          {systemHealth && (
-            <div className="system-health">
-              <h3>System Health</h3>
-              <div className="health-info">
-                <p><strong>Status:</strong> <span className="status-healthy">{systemHealth.status}</span></p>
-                <p><strong>Uptime:</strong> {formatUptime(systemHealth.uptime)}</p>
-                <p><strong>Memory Used:</strong> {systemHealth.memory.heapUsed}</p>
-                <p><strong>Total Memory:</strong> {systemHealth.memory.heapTotal}</p>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {activeTab === 'users' && (
-        <div className="users-section">
-          <h2>User Management</h2>
-          <div className="users-table-container">
-            <table className="users-table">
-              <thead>
-                <tr>
-                  <th>Username</th>
-                  <th>Email</th>
-                  <th>Admin</th>
-                  <th>Favorites</th>
-                  <th>Created</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.map(u => (
-                  <tr key={u._id}>
-                    <td>{u.username}</td>
-                    <td>{u.email}</td>
-                    <td>
-                      <span className={`badge ${u.isAdmin ? 'badge-admin' : 'badge-user'}`}>
-                        {u.isAdmin ? 'Admin' : 'User'}
-                      </span>
-                    </td>
-                    <td>{u.favorites?.length || 0}</td>
-                    <td>{new Date(u.createdAt).toLocaleDateString()}</td>
-                    <td>
-                      <div className="action-buttons">
-                        <button 
-                          className="btn-toggle-admin"
-                          onClick={() => handleToggleAdmin(u._id, u.isAdmin)}
-                          disabled={u._id === user._id || u._id === user.id}
-                        >
-                          {u.isAdmin ? 'Remove Admin' : 'Make Admin'}
-                        </button>
-                        <button 
-                          className="btn-delete"
-                          onClick={() => handleDeleteUser(u._id)}
-                          disabled={u._id === user._id || u._id === user.id}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {activeTab === 'monitoring' && (
-        <div className="monitoring-section">
-          <h2>API Usage & Performance</h2>
-          
-          {apiUsage && (
-            <div className="api-usage">
-              <div className="stats-grid">
-                <div className="stat-card">
-                  <h3>Total Requests</h3>
-                  <p className="stat-number">{apiUsage.totalRequests}</p>
-                </div>
-                <div className="stat-card">
-                  <h3>Requests Today</h3>
-                  <p className="stat-number">{apiUsage.requestsToday}</p>
-                </div>
-                <div className="stat-card">
-                  <h3>Avg Response Time</h3>
-                  <p className="stat-number">{apiUsage.averageResponseTime}</p>
-                </div>
-                <div className="stat-card">
-                  <h3>Error Rate</h3>
-                  <p className="stat-number">{apiUsage.errorRate}</p>
-                </div>
-              </div>
-
-              <div className="top-endpoints">
-                <h3>Top API Endpoints</h3>
-                <table className="endpoints-table">
-                  <thead>
-                    <tr>
-                      <th>Endpoint</th>
-                      <th>Requests</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {apiUsage.topEndpoints.map((endpoint, idx) => (
-                      <tr key={idx}>
-                        <td><code>{endpoint.endpoint}</code></td>
-                        <td>{endpoint.count}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-
-          <div className="security-section">
-            <h3>Security & Reliability</h3>
-            <div className="security-info">
-              <p>✓ All user passwords are stored securely</p>
-              <p>✓ Admin access is properly restricted</p>
-              <p>✓ API endpoints are protected with authentication</p>
-              <p>✓ Regular database backups recommended</p>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+            <Row>
+              <Col>
+                <Card className="border-0 shadow-sm">
+                  <Card.Body>
+                    <h5 className="card-title mb-3">
+                      <i className="bi bi-shield-check me-2"></i>
+                      Security & Reliability
+                    </h5>
+                    <ul className="list-unstyled mb-0">
+                      <li className="mb-2">
+                        <i className="bi bi-check-circle-fill text-success me-2"></i>
+                        All user passwords are stored securely
+                      </li>
+                      <li className="mb-2">
+                        <i className="bi bi-check-circle-fill text-success me-2"></i>
+                        Admin access is properly restricted
+                      </li>
+                      <li className="mb-2">
+                        <i className="bi bi-check-circle-fill text-success me-2"></i>
+                        API endpoints are protected with authentication
+                      </li>
+                      <li className="mb-0">
+                        <i className="bi bi-check-circle-fill text-success me-2"></i>
+                        Regular database backups recommended
+                      </li>
+                    </ul>
+                  </Card.Body>
+                </Card>
+              </Col>
+            </Row>
+          </>
+        )}
+      </Container>
+    </Container>
   );
 };
 
