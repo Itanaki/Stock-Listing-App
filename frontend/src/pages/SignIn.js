@@ -46,8 +46,12 @@ const SignIn = () => {
       // Save user data to context and localStorage
       login(response.user);
       
-      // Redirect to home page
-      navigate('/');
+      // Redirect based on user role
+      if (response.user.isAdmin) {
+        navigate('/admin');
+      } else {
+        navigate('/');
+      }
     } catch (err) {
       setError(err.message || 'Login failed. Please try again.');
     } finally {

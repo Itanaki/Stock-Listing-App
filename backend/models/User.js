@@ -20,7 +20,11 @@ const userSchema = new mongoose.Schema({
   },
   favorites: [{
     type: String
-  }]
+  }],
+  isAdmin: {
+    type: Boolean,
+    default: false
+  }
 }, {
   timestamps: true,
   toJSON: { virtuals: true },

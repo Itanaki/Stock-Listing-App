@@ -25,7 +25,7 @@ const NavigationBar = ({ favoritesCount = 0 }) => {
         {/* Brand */}
         <Navbar.Brand
           as={Link}
-          to="/"
+          to={user?.isAdmin ? "/admin" : "/"}
           className="fw-bold d-flex align-items-center"
         >
           <i className="bi bi-graph-up-arrow me-2" />
@@ -38,35 +38,40 @@ const NavigationBar = ({ favoritesCount = 0 }) => {
         <Navbar.Collapse id="basic-navbar-nav">
           {/* Left nav */}
           <Nav className="me-auto">
-            <Nav.Link
-              as={NavLink}
-              to="/"
-              end
-              className="d-flex align-items-center"
-            >
-              <i className="bi bi-list-ul me-1" />
-              Stocks
-            </Nav.Link>
-
-            <Nav.Link
-              as={NavLink}
-              to="/favorites"
-              className="position-relative d-flex align-items-center"
-            >
-              <i className="bi bi-star-fill me-1" />
-              Favorites
-              {favoritesCount > 0 && (
-                <Badge
-                  bg="warning"
-                  text="dark"
-                  pill
-                  className="ms-1 position-absolute top-0 start-100 translate-middle"
-                  style={{ fontSize: "0.65rem" }}
+            {/* Hide Stocks and Favorites for admin users */}
+            {!user?.isAdmin && (
+              <>
+                <Nav.Link
+                  as={NavLink}
+                  to="/"
+                  end
+                  className="d-flex align-items-center"
                 >
-                  {favoritesCount}
-                </Badge>
-              )}
-            </Nav.Link>
+                  <i className="bi bi-list-ul me-1" />
+                  Stocks
+                </Nav.Link>
+
+                <Nav.Link
+                  as={NavLink}
+                  to="/favorites"
+                  className="position-relative d-flex align-items-center"
+                >
+                  <i className="bi bi-star-fill me-1" />
+                  Favorites
+                  {favoritesCount > 0 && (
+                    <Badge
+                      bg="warning"
+                      text="dark"
+                      pill
+                      className="ms-1 position-absolute top-0 start-100 translate-middle"
+                      style={{ fontSize: "0.65rem" }}
+                    >
+                      {favoritesCount}
+                    </Badge>
+                  )}
+                </Nav.Link>
+              </>
+            )}
           </Nav>
 
           {/* If authenticated */}
@@ -85,13 +90,28 @@ const NavigationBar = ({ favoritesCount = 0 }) => {
                 </Dropdown.Toggle>
 
                 <Dropdown.Menu>
-                  {/* Add this Profile Link */}
-                  <Dropdown.Item as={Link} to="/profile">
-                    <i className="bi bi-person-gear me-2" />
-                    Profile Settings
-                  </Dropdown.Item>
+                  {/* Add Admin Dashboard Link for admin users */}
+                  {user?.isAdmin && (
+                    <>
+                      <Dropdown.Item as={Link} to="/admin">
+                        <i className="bi bi-shield-lock me-2" />
+                        Admin Dashboard
+                      </Dropdown.Item>
+                      <Dropdown.Divider />
+                    </>
+                  )}
+                  
+                  {/* Profile Settings - only for regular users */}
+                  {!user?.isAdmin && (
+                    <>
+                      <Dropdown.Item as={Link} to="/profile">
+                        <i className="bi bi-person-gear me-2" />
+                        Profile Settings
+                      </Dropdown.Item>
+                      <Dropdown.Divider />
+                    </>
+                  )}
 
-                  <Dropdown.Divider />
                   <Dropdown.Item onClick={handleLogout}>
                     <i className="bi bi-box-arrow-right me-2" />
                     Logout
