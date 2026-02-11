@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Container, Row, Col, Card, Badge, Nav, Tab, Button } from 'react-bootstrap';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from 'recharts';
 
 // Sample stock details data
 const stockDetailsData = {
@@ -90,14 +91,116 @@ const relatedStocks = [
   { symbol: 'NFLX', name: 'Netflix Inc.', price: 645.20, changePercent: -0.52 }
 ];
 
+// Mock chart data for different stocks (30 days of price history)
+const chartData = {
+  'AAPL': [
+    { date: '01/08', price: 175.20 },
+    { date: '01/09', price: 176.45 },
+    { date: '01/10', price: 174.80 },
+    { date: '01/13', price: 177.35 },
+    { date: '01/14', price: 178.92 },
+    { date: '01/15', price: 177.65 },
+    { date: '01/16', price: 179.20 },
+    { date: '01/17', price: 178.45 },
+    { date: '01/20', price: 180.10 },
+    { date: '01/21', price: 181.25 },
+    { date: '01/22', price: 179.85 },
+    { date: '01/23', price: 181.60 },
+    { date: '01/24', price: 182.90 },
+    { date: '01/27', price: 181.45 },
+    { date: '01/28', price: 183.25 },
+    { date: '01/29', price: 182.15 },
+    { date: '01/30', price: 184.40 },
+    { date: '01/31', price: 183.70 },
+    { date: '02/03', price: 182.95 },
+    { date: '02/04', price: 181.80 },
+    { date: '02/05', price: 180.15 },
+    { date: '02/06', price: 182.50 }
+  ],
+  'MSFT': [
+    { date: '01/08', price: 365.40 },
+    { date: '01/09', price: 367.85 },
+    { date: '01/10', price: 366.20 },
+    { date: '01/13', price: 369.50 },
+    { date: '01/14', price: 371.25 },
+    { date: '01/15', price: 370.10 },
+    { date: '01/16', price: 372.80 },
+    { date: '01/17', price: 371.45 },
+    { date: '01/20', price: 373.60 },
+    { date: '01/21', price: 375.20 },
+    { date: '01/22', price: 374.10 },
+    { date: '01/23', price: 376.85 },
+    { date: '01/24', price: 378.30 },
+    { date: '01/27', price: 377.15 },
+    { date: '01/28', price: 379.40 },
+    { date: '01/29', price: 378.50 },
+    { date: '01/30', price: 380.25 },
+    { date: '01/31', price: 379.60 },
+    { date: '02/03', price: 378.20 },
+    { date: '02/04', price: 376.90 },
+    { date: '02/05', price: 374.66 },
+    { date: '02/06', price: 378.91 }
+  ],
+  'TSLA': [
+    { date: '01/08', price: 248.30 },
+    { date: '01/09', price: 246.75 },
+    { date: '01/10', price: 249.20 },
+    { date: '01/13', price: 247.85 },
+    { date: '01/14', price: 245.40 },
+    { date: '01/15', price: 247.60 },
+    { date: '01/16', price: 244.15 },
+    { date: '01/17', price: 246.30 },
+    { date: '01/20', price: 243.90 },
+    { date: '01/21', price: 241.75 },
+    { date: '01/22', price: 244.20 },
+    { date: '01/23', price: 242.55 },
+    { date: '01/24', price: 240.80 },
+    { date: '01/27', price: 243.35 },
+    { date: '01/28', price: 241.20 },
+    { date: '01/29', price: 239.85 },
+    { date: '01/30', price: 242.10 },
+    { date: '01/31', price: 240.45 },
+    { date: '02/03', price: 241.65 },
+    { date: '02/04', price: 239.30 },
+    { date: '02/05', price: 237.85 },
+    { date: '02/06', price: 238.45 }
+  ],
+  'RELIANCE': [
+    { date: '01/08', price: 2398.50 },
+    { date: '01/09', price: 2405.30 },
+    { date: '01/10', price: 2410.75 },
+    { date: '01/13', price: 2415.20 },
+    { date: '01/14', price: 2422.80 },
+    { date: '01/15', price: 2418.45 },
+    { date: '01/16', price: 2425.60 },
+    { date: '01/17', price: 2430.25 },
+    { date: '01/20', price: 2427.90 },
+    { date: '01/21', price: 2435.50 },
+    { date: '01/22', price: 2432.15 },
+    { date: '01/23', price: 2438.70 },
+    { date: '01/24', price: 2445.30 },
+    { date: '01/27', price: 2442.85 },
+    { date: '01/28', price: 2448.20 },
+    { date: '01/29', price: 2444.60 },
+    { date: '01/30', price: 2451.75 },
+    { date: '01/31', price: 2447.30 },
+    { date: '02/03', price: 2443.90 },
+    { date: '02/04', price: 2446.25 },
+    { date: '02/05', price: 2440.50 },
+    { date: '02/06', price: 2456.30 }
+  ]
+};
+
 const StockDetail = ({ favorites = [], toggleFavorite }) => {
   const { symbol } = useParams();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const [activeTab, setActiveTab] = useState('overview');
   const [showGainers, setShowGainers] = useState(true);
+  const [chartPeriod, setChartPeriod] = useState('1M');
 
   const stock = stockDetailsData[symbol] || stockDetailsData['AAPL'];
+  const stockChartData = chartData[symbol] || chartData['AAPL'];
   const isFavorite = favorites.includes(symbol);
 
   return (
@@ -165,11 +268,82 @@ const StockDetail = ({ favorites = [], toggleFavorite }) => {
             {/* Chart Area */}
             <Card className="mb-3 shadow-sm border-0">
               <Card.Body>
-                <div className="chart-placeholder text-center py-5 bg-light rounded">
-                  <i className="bi bi-graph-up display-1 text-muted"></i>
-                  <p className="text-muted mt-3">Chart visualization will be displayed here</p>
-                  <small className="text-muted">Integration with charting library pending</small>
+                <div className="d-flex justify-content-between align-items-center mb-3">
+                  <h5 className="mb-0 fw-bold">Price Chart</h5>
+                  <div className="btn-group btn-group-sm" role="group">
+                    <Button 
+                      variant={chartPeriod === '1D' ? 'primary' : 'outline-secondary'}
+                      size="sm"
+                      onClick={() => setChartPeriod('1D')}
+                    >
+                      1D
+                    </Button>
+                    <Button 
+                      variant={chartPeriod === '1W' ? 'primary' : 'outline-secondary'}
+                      size="sm"
+                      onClick={() => setChartPeriod('1W')}
+                    >
+                      1W
+                    </Button>
+                    <Button 
+                      variant={chartPeriod === '1M' ? 'primary' : 'outline-secondary'}
+                      size="sm"
+                      onClick={() => setChartPeriod('1M')}
+                    >
+                      1M
+                    </Button>
+                    <Button 
+                      variant={chartPeriod === '3M' ? 'primary' : 'outline-secondary'}
+                      size="sm"
+                      onClick={() => setChartPeriod('3M')}
+                    >
+                      3M
+                    </Button>
+                    <Button 
+                      variant={chartPeriod === '1Y' ? 'primary' : 'outline-secondary'}
+                      size="sm"
+                      onClick={() => setChartPeriod('1Y')}
+                    >
+                      1Y
+                    </Button>
+                  </div>
                 </div>
+                <ResponsiveContainer width="100%" height={400}>
+                  <AreaChart data={stockChartData}>
+                    <defs>
+                      <linearGradient id="colorPrice" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor={stock.change >= 0 ? "#28a745" : "#dc3545"} stopOpacity={0.3}/>
+                        <stop offset="95%" stopColor={stock.change >= 0 ? "#28a745" : "#dc3545"} stopOpacity={0}/>
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
+                    <XAxis 
+                      dataKey="date" 
+                      stroke="#666"
+                      style={{ fontSize: '12px' }}
+                    />
+                    <YAxis 
+                      stroke="#666"
+                      style={{ fontSize: '12px' }}
+                      domain={['auto', 'auto']}
+                    />
+                    <Tooltip 
+                      contentStyle={{ 
+                        backgroundColor: '#fff', 
+                        border: '1px solid #ccc',
+                        borderRadius: '4px'
+                      }}
+                      formatter={(value) => [`${stock.currency === 'USD' ? '$' : stock.currency === 'INR' ? '₹' : '£'}${value.toFixed(2)}`, 'Price']}
+                    />
+                    <Area 
+                      type="monotone" 
+                      dataKey="price" 
+                      stroke={stock.change >= 0 ? "#28a745" : "#dc3545"}
+                      strokeWidth={2}
+                      fill="url(#colorPrice)"
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
               </Card.Body>
             </Card>
 
