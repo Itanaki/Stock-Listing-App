@@ -389,21 +389,21 @@ const AdminDashboard = () => {
               <Col>
                 <Card className="border-0 shadow-sm" style={{ backgroundColor: colors.cardBackground, borderColor: colors.border }}>
                   <Card.Body className="p-0">
-                    <div className="table-responsive">
-                      <Table hover className="mb-0">
-                        <thead className="table-light" style={{ backgroundColor: colors.cardBackground }}>
+                    <div className="table-responsive" style={{ backgroundColor: colors.cardBackground }}>
+                        <Table hover className="mb-0" style={{ backgroundColor: colors.cardBackground, color: colors.text }}>
+                        <thead className="table-light" style={{ backgroundColor: colors.cardBackground, borderColor: colors.border }}>
                           <tr>
-                            <th style={{ color: colors.text }}>Username</th>
-                            <th style={{ color: colors.text }}>Email</th>
-                            <th style={{ color: colors.text }}>Role</th>
-                            <th style={{ color: colors.text }}>Favorites</th>
-                            <th style={{ color: colors.text }}>Created</th>
-                            <th className="text-end" style={{ color: colors.text }}>Actions</th>
+                            <th style={{ color: colors.text, backgroundColor: colors.cardBackground, borderColor: colors.border }}>Username</th>
+                            <th style={{ color: colors.text, backgroundColor: colors.cardBackground, borderColor: colors.border }}>Email</th>
+                            <th style={{ color: colors.text, backgroundColor: colors.cardBackground, borderColor: colors.border }}>Role</th>
+                            <th style={{ color: colors.text, backgroundColor: colors.cardBackground, borderColor: colors.border }}>Favorites</th>
+                            <th style={{ color: colors.text, backgroundColor: colors.cardBackground, borderColor: colors.border }}>Created</th>
+                            <th className="text-end" style={{ color: colors.text, backgroundColor: colors.cardBackground, borderColor: colors.border }}>Actions</th>
                           </tr>
                         </thead>
-                        <tbody>
+                        <tbody style={{ backgroundColor: colors.cardBackground }}>
                           {users.map(u => (
-                            <tr key={u._id}>
+                            <tr key={u._id} style={{ backgroundColor: colors.cardBackground, borderColor: colors.border }}>
                               <td className="align-middle" style={{ color: colors.text }}>
                                 <i className="bi bi-person-circle me-2 text-muted" style={{ color: colors.textMuted }}></i>
                                 {u.username}
@@ -541,26 +541,28 @@ const AdminDashboard = () => {
                           <i className="bi bi-bar-chart-line me-2"></i>
                           Top API Endpoints
                         </h5>
-                        <Table hover className="mb-0">
-                          <thead className="table-light" style={{ backgroundColor: colors.cardBackground }}>
-                            <tr>
-                              <th style={{ color: colors.text }}>Endpoint</th>
-                              <th className="text-end" style={{ color: colors.text }}>Requests</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {apiUsage.topEndpoints.map((endpoint, idx) => (
-                              <tr key={idx}>
-                                <td>
+                        <div className="table-responsive" style={{ backgroundColor: colors.cardBackground }}>
+                          <Table hover className="mb-0" style={{ backgroundColor: colors.cardBackground, color: colors.text }}>
+                            <thead className="table-light" style={{ backgroundColor: colors.cardBackground, borderColor: colors.border }}>
+                              <tr>
+                                <th style={{ color: colors.text, backgroundColor: colors.cardBackground, borderColor: colors.border }}>Endpoint</th>
+                                <th className="text-end" style={{ color: colors.text, backgroundColor: colors.cardBackground, borderColor: colors.border }}>Requests</th>
+                              </tr>
+                            </thead>
+                            <tbody style={{ backgroundColor: colors.cardBackground }}>
+                              {apiUsage.topEndpoints.map((endpoint, idx) => (
+                                <tr key={idx} style={{ backgroundColor: colors.cardBackground, borderColor: colors.border }}>
+                                <td style={{ color: colors.text }}>
                                   <code className="text-primary">{endpoint.endpoint}</code>
                                 </td>
-                                <td className="text-end">
+                                <td className="text-end" style={{ color: colors.text }}>
                                   <Badge bg="light" text="dark">{endpoint.count}</Badge>
                                 </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </Table>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </Table>
+                        </div>
                       </Card.Body>
                     </Card>
                   </Col>

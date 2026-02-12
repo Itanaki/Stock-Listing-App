@@ -80,6 +80,34 @@ body.dark-mode .admin-dashboard .table-light {
   color: #ffffff;
 }
 
+/* Fix table headers specifically */
+body.dark-mode .admin-dashboard .table thead th {
+  background-color: #2a2a2a !important;
+  border-color: #333 !important;
+  color: #ffffff !important;
+}
+
+body.dark-mode .admin-dashboard .table tbody td {
+  background-color: #1e1e1e !important;
+  border-color: #333 !important;
+  color: #ffffff !important;
+}
+
+body.dark-mode .admin-dashboard .table tbody tr {
+  background-color: #1e1e1e !important;
+}
+
+body.dark-mode .admin-dashboard .table tbody tr:hover {
+  background-color: #2a2a2a !important;
+}
+
+/* Override Bootstrap table-light class specifically */
+body.dark-mode .admin-dashboard .table-light th {
+  background-color: #2a2a2a !important;
+  color: #ffffff !important;
+  border-color: #333 !important;
+}
+
 body.dark-mode .admin-dashboard .bg-primary {
   background-color: #0d6efd !important;
 }
@@ -139,8 +167,31 @@ body.dark-mode .admin-dashboard .table-responsive {
   border: 1px solid #333;
 }
 
-body.dark-mode .admin-dashboard .shadow-sm {
-  box-shadow: 0 .125rem .25rem rgba(255, 255, 255, 0.075) !important;
+/* Additional dark mode table fixes */
+body.dark-mode .admin-dashboard .table-responsive {
+  background-color: #1e1e1e !important;
+  border: 1px solid #333;
+}
+
+body.dark-mode .admin-dashboard .table {
+  --bs-table-bg: #1e1e1e !important;
+  --bs-table-striped-bg: #2a2a2a !important;
+  --bs-table-hover-bg: #2a2a2a !important;
+  color: #ffffff !important;
+}
+
+/* Force override any Bootstrap table styles */
+body.dark-mode .admin-dashboard thead {
+  background-color: #2a2a2a !important;
+}
+
+body.dark-mode .admin-dashboard tbody {
+  background-color: #1e1e1e !important;
+}
+
+body.dark-mode .admin-dashboard .table > :not(caption) > * > * {
+  background-color: inherit !important;
+  border-color: #333 !important;
 }
 
 /* Fix for loading and error states */
