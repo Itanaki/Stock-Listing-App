@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { Container, Row, Col, Form, Card, Button, InputGroup, Table, Accordion, Badge } from 'react-bootstrap';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Container, Row, Col, Form, Card, Button, InputGroup, Table, Accordion, Badge, Pagination } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -71,6 +71,8 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
   const [priceRange, setPriceRange] = useState({ min: '', max: '' });
   const [sortBy, setSortBy] = useState('symbol');
   const [sortOrder, setSortOrder] = useState('asc');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
 
   const allStocks = sampleStocks[selectedCountry] || [];
   const currentIndices = marketIndices[selectedCountry] || [];
@@ -78,6 +80,24 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
   // Get unique sectors and exchanges
   const sectors = [...new Set(allStocks.map(stock => stock.sector))];
   const exchanges = [...new Set(allStocks.map(stock => stock.exchange))];
+
+  // Calculate min and max prices for the slider
+  const priceBounds = useMemo(() => {
+    if (allStocks.length === 0) return { min: 0, max: 1000 };
+    const prices = allStocks.map(stock => stock.price);
+    return {
+      min: Math.floor(Math.min(...prices)),
+      max: Math.ceil(Math.max(...prices))
+    };
+  }, [allStocks]);
+
+  // Initialize price range based on price bounds
+  useEffect(() => {
+    setPriceRange({
+      min: priceBounds.min,
+      max: priceBounds.max
+    });
+  }, [priceBounds.min, priceBounds.max]);
 
   // Calculate quick stats
   const quickStats = useMemo(() => {
@@ -109,11 +129,11 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
     filteredStocks = filteredStocks.filter(stock => stock.exchange === selectedExchange);
   }
 
-  if (priceRange.min !== '') {
+  if (priceRange.min !== '' && priceRange.min !== priceBounds.min) {
     filteredStocks = filteredStocks.filter(stock => stock.price >= parseFloat(priceRange.min));
   }
 
-  if (priceRange.max !== '') {
+  if (priceRange.max !== '' && priceRange.max !== priceBounds.max) {
     filteredStocks = filteredStocks.filter(stock => stock.price <= parseFloat(priceRange.max));
   }
 
@@ -160,8 +180,40 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
   const clearAllFilters = () => {
     setSelectedSector('');
     setSelectedExchange('');
-    setPriceRange({ min: '', max: '' });
+    setPriceRange({ min: priceBounds.min, max: priceBounds.max });
     setSearchTerm('');
+    setCurrentPage(1);
+  };
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, selectedSector, selectedExchange, priceRange.min, priceRange.max, selectedCountry]);
+
+  // Calculate pagination
+  const totalPages = Math.ceil(filteredStocks.length / itemsPerPage);
+  const indexOfLastItem = currentPage * itemsPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+  const currentStocks = filteredStocks.slice(indexOfFirstItem, indexOfLastItem);
+
+  const goToPage = (pageNumber) => {
+    setCurrentPage(pageNumber);
+  };
+
+  const getPaginationItems = () => {
+    let items = [];
+    const maxPagesToShow = 5;
+    let startPage = Math.max(1, currentPage - Math.floor(maxPagesToShow / 2));
+    let endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+
+    if (endPage - startPage < maxPagesToShow - 1) {
+      startPage = Math.max(1, endPage - maxPagesToShow + 1);
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+      items.push(i);
+    }
+    return items;
   };
 
   const getMarketStatus = () => {
@@ -286,27 +338,40 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
 
                 {/* Price Range Filter */}
                 <div className="mb-3">
-                  <label className="form-label fw-bold small">Price Range</label>
-                  <Row className="g-2">
-                    <Col xs={6}>
-                      <Form.Control
-                        type="number"
-                        placeholder="Min"
-                        size="sm"
-                        value={priceRange.min}
-                        onChange={(e) => setPriceRange({ ...priceRange, min: e.target.value })}
-                      />
-                    </Col>
-                    <Col xs={6}>
-                      <Form.Control
-                        type="number"
-                        placeholder="Max"
-                        size="sm"
-                        value={priceRange.max}
-                        onChange={(e) => setPriceRange({ ...priceRange, max: e.target.value })}
-                      />
-                    </Col>
-                  </Row>
+                  <div className="d-flex justify-content-between align-items-center mb-2">
+                    <label className="form-label fw-bold small mb-0">Price Range</label>
+                    <small className="text-muted">
+                      {getCurrencySymbol(allStocks[0]?.currency)}{priceRange.min || priceBounds.min} - {getCurrencySymbol(allStocks[0]?.currency)}{priceRange.max || priceBounds.max}
+                    </small>
+                  </div>
+                  <div className="mb-2">
+                    <label className="form-label small text-muted" style={{ fontSize: '0.75rem' }}>Min: {getCurrencySymbol(allStocks[0]?.currency)}{priceRange.min || priceBounds.min}</label>
+                    <Form.Range
+                      min={priceBounds.min}
+                      max={priceBounds.max}
+                      value={priceRange.min || priceBounds.min}
+                      onChange={(e) => {
+                        const newMin = parseFloat(e.target.value);
+                        if (newMin <= (priceRange.max || priceBounds.max)) {
+                          setPriceRange({ ...priceRange, min: newMin });
+                        }
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label className="form-label small text-muted" style={{ fontSize: '0.75rem' }}>Max: {getCurrencySymbol(allStocks[0]?.currency)}{priceRange.max || priceBounds.max}</label>
+                    <Form.Range
+                      min={priceBounds.min}
+                      max={priceBounds.max}
+                      value={priceRange.max || priceBounds.max}
+                      onChange={(e) => {
+                        const newMax = parseFloat(e.target.value);
+                        if (newMax >= (priceRange.min || priceBounds.min)) {
+                          setPriceRange({ ...priceRange, max: newMax });
+                        }
+                      }}
+                    />
+                  </div>
                 </div>
 
                 {/* Sort Options */}
@@ -540,14 +605,30 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
             {/* All Stocks Section */}
             <div className="d-flex justify-content-between align-items-center mb-3">
               <h5 className="mb-0" style={{ color: colors.text }}>All Stocks</h5>
-              <div className="search-bar">
-                <input
-                  type="text"
-                  className="form-control form-control-sm"
-                  placeholder="Search stocks..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
+              <div className="d-flex gap-2 align-items-center">
+                <Form.Select
+                  size="sm"
+                  value={itemsPerPage}
+                  onChange={(e) => {
+                    setItemsPerPage(Number(e.target.value));
+                    setCurrentPage(1);
+                  }}
+                  style={{ width: 'auto' }}
+                >
+                  <option value={5}>5 per page</option>
+                  <option value={10}>10 per page</option>
+                  <option value={20}>20 per page</option>
+                  <option value={50}>50 per page</option>
+                </Form.Select>
+                <div className="search-bar">
+                  <input
+                    type="text"
+                    className="form-control form-control-sm"
+                    placeholder="Search stocks..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </div>
               </div>
             </div>
 
@@ -563,13 +644,7 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
                       </tr>
                     </thead>
                     <tbody>
-                      {filteredStocks
-                        .filter((stock) =>
-                          searchTerm === "" ||
-                          stock.symbol.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          stock.name.toLowerCase().includes(searchTerm.toLowerCase())
-                        )
-                        .map((stock) => (
+                      {currentStocks.map((stock) => (
                           <tr
                             key={stock.symbol}
                             onClick={() => navigate(`/stock/${stock.symbol}`)}
@@ -590,6 +665,46 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
                   </Table>
                 </div>
               </Card.Body>
+              
+              {/* Pagination */}
+              {totalPages > 1 && (
+                <Card.Footer className="bg-white border-top">
+                  <div className="d-flex justify-content-between align-items-center">
+                    <small className="text-muted">
+                      Showing {indexOfFirstItem + 1} to {Math.min(indexOfLastItem, filteredStocks.length)} of {filteredStocks.length} stocks
+                    </small>
+                    <Pagination className="mb-0" size="sm">
+                      <Pagination.First
+                        onClick={() => goToPage(1)}
+                        disabled={currentPage === 1}
+                      />
+                      <Pagination.Prev
+                        onClick={() => goToPage(currentPage - 1)}
+                        disabled={currentPage === 1}
+                      />
+                      
+                      {getPaginationItems().map((page) => (
+                        <Pagination.Item
+                          key={page}
+                          active={page === currentPage}
+                          onClick={() => goToPage(page)}
+                        >
+                          {page}
+                        </Pagination.Item>
+                      ))}
+                      
+                      <Pagination.Next
+                        onClick={() => goToPage(currentPage + 1)}
+                        disabled={currentPage === totalPages}
+                      />
+                      <Pagination.Last
+                        onClick={() => goToPage(totalPages)}
+                        disabled={currentPage === totalPages}
+                      />
+                    </Pagination>
+                  </div>
+                </Card.Footer>
+              )}
             </Card>
 
           </div>
