@@ -102,10 +102,10 @@ const SignUp = () => {
         variant="outline-secondary"
         className="position-absolute top-0 end-0 m-3"
         onClick={toggleTheme}
-        style={{ zIndex: 1000 }}
+        style={{ zIndex: 1000, width: '42px', height: '42px', padding: '0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
         title={isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
       >
-        <i className={`bi bi-${isDarkMode ? 'sun' : 'moon'}-fill`}></i>
+        <i className={`bi bi-${isDarkMode ? 'moon' : 'sun'}-fill theme-icon`}></i>
       </Button>
 
       <Row className="min-vh-100">

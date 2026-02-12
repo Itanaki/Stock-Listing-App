@@ -72,7 +72,7 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
   const [sortBy, setSortBy] = useState('symbol');
   const [sortOrder, setSortOrder] = useState('asc');
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [itemsPerPage, setItemsPerPage] = useState(5);
 
   const allStocks = sampleStocks[selectedCountry] || [];
   const currentIndices = marketIndices[selectedCountry] || [];
@@ -450,56 +450,6 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
                 </Button>
               </Card.Body>
             </Card>
-
-            {/* Quick Stats Card */}
-            <Card className="shadow-sm border-0">
-              <Card.Body>
-                <h6 className="fw-bold mb-3 text-uppercase text-muted" style={{ fontSize: '0.85rem' }}>
-                  <i className="bi bi-bar-chart me-2"></i>Quick Stats
-                </h6>
-                
-                {/* Top Gainer */}
-                {quickStats.topGainer && (
-                  <div className="mb-2 pb-2 border-bottom">
-                    <small className="text-muted d-block">Top Gainer</small>
-                    <div className="d-flex justify-content-between align-items-center">
-                      <span className="fw-bold" style={{ fontSize: '0.85rem' }}>
-                        {quickStats.topGainer.symbol}
-                      </span>
-                      <span className="text-success fw-bold" style={{ fontSize: '0.85rem' }}>
-                        +{quickStats.topGainer.changePercent.toFixed(2)}%
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                {/* Top Loser */}
-                {quickStats.topLoser && (
-                  <div className="mb-2 pb-2 border-bottom">
-                    <small className="text-muted d-block">Top Loser</small>
-                    <div className="d-flex justify-content-between align-items-center">
-                      <span className="fw-bold" style={{ fontSize: '0.85rem' }}>
-                        {quickStats.topLoser.symbol}
-                      </span>
-                      <span className="text-danger fw-bold" style={{ fontSize: '0.85rem' }}>
-                        {quickStats.topLoser.changePercent.toFixed(2)}%
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                {/* Sector Breakdown */}
-                <div>
-                  <small className="text-muted d-block mb-1">Stocks by Sector</small>
-                  {Object.entries(quickStats.sectorCounts).map(([sector, count]) => (
-                    <div key={sector} className="d-flex justify-content-between align-items-center mb-1">
-                      <small style={{ fontSize: '0.8rem' }}>{sector}</small>
-                      <Badge bg="secondary" pill style={{ fontSize: '0.7rem' }}>{count}</Badge>
-                    </div>
-                  ))}
-                </div>
-              </Card.Body>
-            </Card>
           </div>
         </Col>
 
@@ -635,12 +585,74 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
             <Card className="shadow-sm border-0">
               <Card.Body className="p-0">
                 <div className="table-responsive">
-                  <Table hover className="mb-0 stocks-table">
-                    <thead>
+                  <Table className="mb-0 stocks-table">
+                    <thead style={{ backgroundColor: colors.cardBackground }}>
                       <tr>
-                        <th onClick={() => handleSort('symbol')}>Name</th>
-                        <th className="text-end" onClick={() => handleSort('price')}>Price</th>
-                        <th className="text-end" onClick={() => handleSort('change')}>Change</th>
+                        <th 
+                          onClick={() => handleSort('symbol')} 
+                          style={{ 
+                            cursor: 'pointer', 
+                            userSelect: 'none',
+                            padding: '12px',
+                            borderBottom: `2px solid ${colors.border || '#dee2e6'}`,
+                            color: colors.text,
+                            transition: 'background-color 0.2s ease'
+                          }}
+                          onMouseOver={(e) => e.target.closest('th').style.backgroundColor = 'rgba(255, 255, 255, 0.1)'}
+                          onMouseOut={(e) => e.target.closest('th').style.backgroundColor = 'transparent'}
+                        >
+                          <div className="d-flex align-items-center justify-content-between">
+                            <span className="fw-semibold">Name</span>
+                            <div className="d-flex flex-column" style={{ fontSize: '0.8rem', lineHeight: '0.6', marginLeft: '8px' }}>
+                              <i className={`bi bi-caret-up-fill ${sortBy === 'symbol' && sortOrder === 'asc' ? 'text-primary' : 'text-secondary'}`} style={{ opacity: sortBy === 'symbol' && sortOrder === 'asc' ? 1 : 0.5 }}></i>
+                              <i className={`bi bi-caret-down-fill ${sortBy === 'symbol' && sortOrder === 'desc' ? 'text-primary' : 'text-secondary'}`} style={{ opacity: sortBy === 'symbol' && sortOrder === 'desc' ? 1 : 0.5 }}></i>
+                            </div>
+                          </div>
+                        </th>
+                        <th 
+                          className="text-end" 
+                          onClick={() => handleSort('price')} 
+                          style={{ 
+                            cursor: 'pointer', 
+                            userSelect: 'none',
+                            padding: '12px',
+                            borderBottom: `2px solid ${colors.border || '#dee2e6'}`,
+                            color: colors.text,
+                            transition: 'background-color 0.2s ease'
+                          }}
+                          onMouseOver={(e) => e.target.closest('th').style.backgroundColor = 'rgba(255, 255, 255, 0.1)'}
+                          onMouseOut={(e) => e.target.closest('th').style.backgroundColor = 'transparent'}
+                        >
+                          <div className="d-flex align-items-center justify-content-end">
+                            <span className="fw-semibold">Price</span>
+                            <div className="d-flex flex-column" style={{ fontSize: '0.8rem', lineHeight: '0.6', marginLeft: '8px' }}>
+                              <i className={`bi bi-caret-up-fill ${sortBy === 'price' && sortOrder === 'asc' ? 'text-primary' : 'text-secondary'}`} style={{ opacity: sortBy === 'price' && sortOrder === 'asc' ? 1 : 0.5 }}></i>
+                              <i className={`bi bi-caret-down-fill ${sortBy === 'price' && sortOrder === 'desc' ? 'text-primary' : 'text-secondary'}`} style={{ opacity: sortBy === 'price' && sortOrder === 'desc' ? 1 : 0.5 }}></i>
+                            </div>
+                          </div>
+                        </th>
+                        <th 
+                          className="text-end" 
+                          onClick={() => handleSort('change')} 
+                          style={{ 
+                            cursor: 'pointer', 
+                            userSelect: 'none',
+                            padding: '12px',
+                            borderBottom: `2px solid ${colors.border || '#dee2e6'}`,
+                            color: colors.text,
+                            transition: 'background-color 0.2s ease'
+                          }}
+                          onMouseOver={(e) => e.target.closest('th').style.backgroundColor = 'rgba(255, 255, 255, 0.1)'}
+                          onMouseOut={(e) => e.target.closest('th').style.backgroundColor = 'transparent'}
+                        >
+                          <div className="d-flex align-items-center justify-content-end">
+                            <span className="fw-semibold">Change</span>
+                            <div className="d-flex flex-column" style={{ fontSize: '0.8rem', lineHeight: '0.6', marginLeft: '8px' }}>
+                              <i className={`bi bi-caret-up-fill ${sortBy === 'change' && sortOrder === 'asc' ? 'text-primary' : 'text-secondary'}`} style={{ opacity: sortBy === 'change' && sortOrder === 'asc' ? 1 : 0.5 }}></i>
+                              <i className={`bi bi-caret-down-fill ${sortBy === 'change' && sortOrder === 'desc' ? 'text-primary' : 'text-secondary'}`} style={{ opacity: sortBy === 'change' && sortOrder === 'desc' ? 1 : 0.5 }}></i>
+                            </div>
+                          </div>
+                        </th>
                       </tr>
                     </thead>
                     <tbody>

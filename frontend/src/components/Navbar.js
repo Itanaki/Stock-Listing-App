@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   Navbar,
   Container,
@@ -10,11 +10,21 @@ import {
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
+import "./Navbar.css";
 
 const NavigationBar = ({ favoritesCount = 0 }) => {
   const { user, isAuthenticated, logout } = useAuth();
   const { isDarkMode, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const handleLogout = () => {
     logout();
@@ -22,15 +32,20 @@ const NavigationBar = ({ favoritesCount = 0 }) => {
   };
 
   return (
-    <Navbar bg="dark" variant="dark" expand="lg" className="shadow-sm">
+    <Navbar 
+      variant="dark" 
+      expand="lg" 
+      className={`modern-navbar ${scrolled ? 'scrolled' : ''}`}
+      fixed="top"
+    >
       <Container>
         {/* Brand */}
         <Navbar.Brand
           as={Link}
           to={user?.isAdmin ? "/admin" : "/"}
-          className="fw-bold d-flex align-items-center"
+          className="d-flex align-items-center"
         >
-          <i className="bi bi-graph-up-arrow me-2" />
+          <i className="bi bi-graph-up-arrow brand-icon" />
           Stonks
         </Navbar.Brand>
 
@@ -49,8 +64,8 @@ const NavigationBar = ({ favoritesCount = 0 }) => {
                   end
                   className="d-flex align-items-center"
                 >
-                  <i className="bi bi-list-ul me-1" />
-                  stonks
+                  <i className="bi bi-list-ul me-2" />
+                  Stocks
                 </Nav.Link>
 
                 <Nav.Link
@@ -58,14 +73,12 @@ const NavigationBar = ({ favoritesCount = 0 }) => {
                   to="/favorites"
                   className="position-relative d-flex align-items-center"
                 >
-                  <i className="bi bi-star-fill me-1" />
+                  <i className="bi bi-star-fill me-2" />
                   Favorites
                   {favoritesCount > 0 && (
                     <Badge
-                      bg="warning"
-                      text="dark"
                       pill
-                      className="ms-1 position-absolute top-0 start-100 translate-middle"
+                      className="favorites-badge ms-2 position-absolute top-0 start-100 translate-middle"
                       style={{ fontSize: "0.65rem" }}
                     >
                       {favoritesCount}
@@ -76,32 +89,28 @@ const NavigationBar = ({ favoritesCount = 0 }) => {
             )}
           </Nav>
 
-          {/* If authenticated */}
           {/* Right actions */}
-          <Nav>
+          <Nav className="align-items-center">
             {/* Theme Toggle */}
             <Button
-              variant="outline-light"
-              className="me-2 d-flex align-items-center"
+              className="theme-toggle-btn me-2"
               onClick={toggleTheme}
               title={isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
             >
-              <i className={`bi bi-${isDarkMode ? 'sun' : 'moon'}-fill`}></i>
+              <i className={`bi bi-${isDarkMode ? 'moon' : 'sun'}-fill theme-icon`}></i>
             </Button>
 
             {isAuthenticated ? (
               <Dropdown align="end">
-                {/* This toggle gets the upgraded dark styles from your CSS */}
                 <Dropdown.Toggle
-                  variant="outline-light"
                   id="dropdown-basic"
-                  className="d-flex align-items-center"
+                  className="user-dropdown-toggle"
                 >
                   <i className="bi bi-person-circle me-2" />
                   {user?.name || "User"}
                 </Dropdown.Toggle>
 
-                <Dropdown.Menu>
+                <Dropdown.Menu className="modern-dropdown-menu">
                   {/* Add Admin Dashboard Link for admin users */}
                   {user?.isAdmin && (
                     <>
@@ -136,12 +145,15 @@ const NavigationBar = ({ favoritesCount = 0 }) => {
                 <Button
                   as={Link}
                   to="/signin"
-                  variant="outline-light"
-                  className="me-2"
+                  className="navbar-auth-btn me-2"
                 >
                   Login
                 </Button>
-                <Button as={Link} to="/register" variant="primary">
+                <Button 
+                  as={Link} 
+                  to="/register" 
+                  className="navbar-auth-btn primary"
+                >
                   Register
                 </Button>
               </>

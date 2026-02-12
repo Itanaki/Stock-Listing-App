@@ -35,22 +35,17 @@ function AppContent() {
                   <>
                     <Navbar favoritesCount={favorites.length} />
                     <Routes>
+                      {/* Public routes - accessible to guests */}
                       <Route
                         path="/"
-                        element={
-                          <UserOnlyRoute>
-                            <StockListing favorites={favorites} toggleFavorite={toggleFavorite} />
-                          </UserOnlyRoute>
-                        }
+                        element={<StockListing favorites={favorites} toggleFavorite={toggleFavorite} />}
                       />
                       <Route
                         path="/stock/:symbol"
-                        element={
-                          <UserOnlyRoute>
-                            <StockDetail favorites={favorites} toggleFavorite={toggleFavorite} />
-                          </UserOnlyRoute>
-                        }
+                        element={<StockDetail favorites={favorites} toggleFavorite={toggleFavorite} />}
                       />
+                      
+                      {/* Protected routes - require authentication */}
                       <Route
                         path="/favorites"
                         element={
@@ -60,7 +55,6 @@ function AppContent() {
                         }
                       />
                       
-                      {/* 2. Add the Profile Route here */}
                       <Route 
                         path="/profile" 
                         element={

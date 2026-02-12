@@ -1,6 +1,12 @@
 .auth-container {
   padding: 0;
   margin: 0;
+  padding-top: 0 !important;
+}
+
+/* Hide any potential navbar interference on auth pages */
+body:has(.auth-container) .modern-navbar {
+  display: none !important;
 }
 
 .auth-form-section {

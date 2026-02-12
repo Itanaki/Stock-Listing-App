@@ -5,6 +5,11 @@
   background-color: #f5f7fa;
 }
 
+/* Only add padding when not on auth pages */
+.App:not(:has(.auth-container)) {
+  padding-top: 70px; /* Space for fixed navbar */
+}
+
 /* Theme Support */
 body.dark-mode {
   background-color: #121212;
