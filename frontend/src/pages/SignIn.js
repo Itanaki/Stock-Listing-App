@@ -131,7 +131,7 @@ const SignIn = () => {
         <Col md={6} className="auth-image-section d-none d-md-block">
           <div className="auth-image-content">
             <img 
-              src={`${process.env.PUBLIC_URL}/stonks-image.jpg`}
+              src={`${process.env.PUBLIC_URL}/stocks-image-light.png`}
               alt="stonks"
               className="stonks-auth-image"
             />

@@ -31,7 +31,7 @@ const NavigationBar = ({ favoritesCount = 0 }) => {
           className="fw-bold d-flex align-items-center"
         >
           <i className="bi bi-graph-up-arrow me-2" />
-          stonks
+          Stonks
         </Navbar.Brand>
 
         {/* Mobile toggler */}
