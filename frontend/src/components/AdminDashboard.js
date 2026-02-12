@@ -165,28 +165,39 @@ const AdminDashboard = () => {
   };
 
   return (
-    <Container fluid className="py-4" style={{ minHeight: 'calc(100vh - 56px)' }}>
+    <Container 
+      fluid 
+      className="py-4 admin-dashboard" 
+      style={{ 
+        minHeight: 'calc(100vh - 56px)',
+        backgroundColor: colors.background
+      }}
+    >
       <Container>
         {/* Header */}
         <Row className="mb-4">
           <Col>
-            <h2 className="fw-bold mb-1">
+            <h2 className="fw-bold mb-1" style={{ color: colors.text }}>
               <i className="bi bi-shield-lock me-2"></i>
               Admin Dashboard
             </h2>
-            <p className="text-muted">Welcome, {user?.username || user?.name}</p>
+            <p className="text-muted" style={{ color: colors.textMuted }}>Welcome, {user?.username || user?.name}</p>
           </Col>
         </Row>
 
         {/* Tabs */}
         <Row className="mb-4">
           <Col>
-            <Nav variant="tabs">
+            <Nav variant="tabs" className="admin-tabs">
               <Nav.Item>
                 <Nav.Link 
                   active={activeTab === 'overview'}
                   onClick={() => setActiveTab('overview')}
-                  style={{ cursor: 'pointer' }}
+                  style={{ 
+                    cursor: 'pointer',
+                    color: activeTab === 'overview' ? colors.text : colors.textMuted,
+                    backgroundColor: activeTab === 'overview' ? colors.cardBackground : 'transparent'
+                  }}
                 >
                   <i className="bi bi-bar-chart me-2"></i>
                   Overview
@@ -196,7 +207,11 @@ const AdminDashboard = () => {
                 <Nav.Link 
                   active={activeTab === 'users'}
                   onClick={() => setActiveTab('users')}
-                  style={{ cursor: 'pointer' }}
+                  style={{ 
+                    cursor: 'pointer',
+                    color: activeTab === 'users' ? colors.text : colors.textMuted,
+                    backgroundColor: activeTab === 'users' ? colors.cardBackground : 'transparent'
+                  }}
                 >
                   <i className="bi bi-people me-2"></i>
                   Users
@@ -206,7 +221,11 @@ const AdminDashboard = () => {
                 <Nav.Link 
                   active={activeTab === 'monitoring'}
                   onClick={() => setActiveTab('monitoring')}
-                  style={{ cursor: 'pointer' }}
+                  style={{ 
+                    cursor: 'pointer',
+                    color: activeTab === 'monitoring' ? colors.text : colors.textMuted,
+                    backgroundColor: activeTab === 'monitoring' ? colors.cardBackground : 'transparent'
+                  }}
                 >
                   <i className="bi bi-activity me-2"></i>
                   Monitoring
@@ -239,7 +258,7 @@ const AdminDashboard = () => {
           <>
             <Row className="mb-4">
               <Col>
-                <h4 className="mb-3">System Overview</h4>
+                <h4 className="mb-3" style={{ color: colors.text }}>System Overview</h4>
               </Col>
             </Row>
             
@@ -247,7 +266,7 @@ const AdminDashboard = () => {
               {stats && (
                 <>
                   <Col md={6} lg={3}>
-                    <Card className="h-100 border-0 shadow-sm">
+                    <Card className="h-100 border-0 shadow-sm" style={{ backgroundColor: colors.cardBackground, borderColor: colors.border }}>
                       <Card.Body>
                         <div className="d-flex align-items-center">
                           <div className="flex-shrink-0">
@@ -256,15 +275,15 @@ const AdminDashboard = () => {
                             </div>
                           </div>
                           <div className="flex-grow-1 ms-3">
-                            <p className="text-muted mb-1 small">Total Users</p>
-                            <h3 className="mb-0 fw-bold">{stats.totalUsers}</h3>
+                            <p className="text-muted mb-1 small" style={{ color: colors.textMuted }}>Total Users</p>
+                            <h3 className="mb-0 fw-bold" style={{ color: colors.text }}>{stats.totalUsers}</h3>
                           </div>
                         </div>
                       </Card.Body>
                     </Card>
                   </Col>
                   <Col md={6} lg={3}>
-                    <Card className="h-100 border-0 shadow-sm">
+                    <Card className="h-100 border-0 shadow-sm" style={{ backgroundColor: colors.cardBackground, borderColor: colors.border }}>
                       <Card.Body>
                         <div className="d-flex align-items-center">
                           <div className="flex-shrink-0">
@@ -273,15 +292,15 @@ const AdminDashboard = () => {
                             </div>
                           </div>
                           <div className="flex-grow-1 ms-3">
-                            <p className="text-muted mb-1 small">Admin Users</p>
-                            <h3 className="mb-0 fw-bold">{stats.adminUsers}</h3>
+                            <p className="text-muted mb-1 small" style={{ color: colors.textMuted }}>Admin Users</p>
+                            <h3 className="mb-0 fw-bold" style={{ color: colors.text }}>{stats.adminUsers}</h3>
                           </div>
                         </div>
                       </Card.Body>
                     </Card>
                   </Col>
                   <Col md={6} lg={3}>
-                    <Card className="h-100 border-0 shadow-sm">
+                    <Card className="h-100 border-0 shadow-sm" style={{ backgroundColor: colors.cardBackground, borderColor: colors.border }}>
                       <Card.Body>
                         <div className="d-flex align-items-center">
                           <div className="flex-shrink-0">
@@ -290,15 +309,15 @@ const AdminDashboard = () => {
                             </div>
                           </div>
                           <div className="flex-grow-1 ms-3">
-                            <p className="text-muted mb-1 small">Regular Users</p>
-                            <h3 className="mb-0 fw-bold">{stats.regularUsers}</h3>
+                            <p className="text-muted mb-1 small" style={{ color: colors.textMuted }}>Regular Users</p>
+                            <h3 className="mb-0 fw-bold" style={{ color: colors.text }}>{stats.regularUsers}</h3>
                           </div>
                         </div>
                       </Card.Body>
                     </Card>
                   </Col>
                   <Col md={6} lg={3}>
-                    <Card className="h-100 border-0 shadow-sm">
+                    <Card className="h-100 border-0 shadow-sm" style={{ backgroundColor: colors.cardBackground, borderColor: colors.border }}>
                       <Card.Body>
                         <div className="d-flex align-items-center">
                           <div className="flex-shrink-0">
@@ -307,8 +326,8 @@ const AdminDashboard = () => {
                             </div>
                           </div>
                           <div className="flex-grow-1 ms-3">
-                            <p className="text-muted mb-1 small">Recent (7d)</p>
-                            <h3 className="mb-0 fw-bold">{stats.recentUsers}</h3>
+                            <p className="text-muted mb-1 small" style={{ color: colors.textMuted }}>Recent (7d)</p>
+                            <h3 className="mb-0 fw-bold" style={{ color: colors.text }}>{stats.recentUsers}</h3>
                           </div>
                         </div>
                       </Card.Body>
@@ -321,31 +340,31 @@ const AdminDashboard = () => {
             {systemHealth && (
               <Row>
                 <Col>
-                  <Card className="border-0 shadow-sm">
+                  <Card className="border-0 shadow-sm" style={{ backgroundColor: colors.cardBackground, borderColor: colors.border }}>
                     <Card.Body>
-                      <h5 className="card-title mb-3">
+                      <h5 className="card-title mb-3" style={{ color: colors.text }}>
                         <i className="bi bi-heart-pulse me-2"></i>
                         System Health
                       </h5>
                       <Row>
                         <Col md={3}>
-                          <p className="mb-2">
+                          <p className="mb-2" style={{ color: colors.text }}>
                             <strong>Status:</strong>{' '}
                             <Badge bg="success">{systemHealth.status}</Badge>
                           </p>
                         </Col>
                         <Col md={3}>
-                          <p className="mb-2">
+                          <p className="mb-2" style={{ color: colors.text }}>
                             <strong>Uptime:</strong> {formatUptime(systemHealth.uptime)}
                           </p>
                         </Col>
                         <Col md={3}>
-                          <p className="mb-2">
+                          <p className="mb-2" style={{ color: colors.text }}>
                             <strong>Memory Used:</strong> {systemHealth.memory.heapUsed}
                           </p>
                         </Col>
                         <Col md={3}>
-                          <p className="mb-2">
+                          <p className="mb-2" style={{ color: colors.text }}>
                             <strong>Total Memory:</strong> {systemHealth.memory.heapTotal}
                           </p>
                         </Col>
@@ -363,40 +382,40 @@ const AdminDashboard = () => {
           <>
             <Row className="mb-3">
               <Col>
-                <h4 className="mb-3">User Management</h4>
+                <h4 className="mb-3" style={{ color: colors.text }}>User Management</h4>
               </Col>
             </Row>
             <Row>
               <Col>
-                <Card className="border-0 shadow-sm">
+                <Card className="border-0 shadow-sm" style={{ backgroundColor: colors.cardBackground, borderColor: colors.border }}>
                   <Card.Body className="p-0">
                     <div className="table-responsive">
                       <Table hover className="mb-0">
-                        <thead className="table-light">
+                        <thead className="table-light" style={{ backgroundColor: colors.cardBackground }}>
                           <tr>
-                            <th>Username</th>
-                            <th>Email</th>
-                            <th>Role</th>
-                            <th>Favorites</th>
-                            <th>Created</th>
-                            <th className="text-end">Actions</th>
+                            <th style={{ color: colors.text }}>Username</th>
+                            <th style={{ color: colors.text }}>Email</th>
+                            <th style={{ color: colors.text }}>Role</th>
+                            <th style={{ color: colors.text }}>Favorites</th>
+                            <th style={{ color: colors.text }}>Created</th>
+                            <th className="text-end" style={{ color: colors.text }}>Actions</th>
                           </tr>
                         </thead>
                         <tbody>
                           {users.map(u => (
                             <tr key={u._id}>
-                              <td className="align-middle">
-                                <i className="bi bi-person-circle me-2 text-muted"></i>
+                              <td className="align-middle" style={{ color: colors.text }}>
+                                <i className="bi bi-person-circle me-2 text-muted" style={{ color: colors.textMuted }}></i>
                                 {u.username}
                               </td>
-                              <td className="align-middle">{u.email}</td>
+                              <td className="align-middle" style={{ color: colors.text }}>{u.email}</td>
                               <td className="align-middle">
                                 <Badge bg={u.isAdmin ? 'warning' : 'secondary'}>
                                   {u.isAdmin ? 'Admin' : 'User'}
                                 </Badge>
                               </td>
-                              <td className="align-middle">{u.favorites?.length || 0}</td>
-                              <td className="align-middle">
+                              <td className="align-middle" style={{ color: colors.text }}>{u.favorites?.length || 0}</td>
+                              <td className="align-middle" style={{ color: colors.text }}>
                                 {new Date(u.createdAt).toLocaleDateString()}
                               </td>
                               <td className="align-middle text-end">
@@ -437,7 +456,7 @@ const AdminDashboard = () => {
           <>
             <Row className="mb-3">
               <Col>
-                <h4 className="mb-3">API Usage & Performance</h4>
+                <h4 className="mb-3" style={{ color: colors.text }}>API Usage & Performance</h4>
               </Col>
             </Row>
             
@@ -445,7 +464,7 @@ const AdminDashboard = () => {
               <>
                 <Row className="g-3 mb-4">
                   <Col md={6} lg={3}>
-                    <Card className="h-100 border-0 shadow-sm">
+                    <Card className="h-100 border-0 shadow-sm" style={{ backgroundColor: colors.cardBackground, borderColor: colors.border }}>
                       <Card.Body>
                         <div className="d-flex align-items-center">
                           <div className="flex-shrink-0">
@@ -454,15 +473,15 @@ const AdminDashboard = () => {
                             </div>
                           </div>
                           <div className="flex-grow-1 ms-3">
-                            <p className="text-muted mb-1 small">Total Requests</p>
-                            <h3 className="mb-0 fw-bold">{apiUsage.totalRequests}</h3>
+                            <p className="text-muted mb-1 small" style={{ color: colors.textMuted }}>Total Requests</p>
+                            <h3 className="mb-0 fw-bold" style={{ color: colors.text }}>{apiUsage.totalRequests}</h3>
                           </div>
                         </div>
                       </Card.Body>
                     </Card>
                   </Col>
                   <Col md={6} lg={3}>
-                    <Card className="h-100 border-0 shadow-sm">
+                    <Card className="h-100 border-0 shadow-sm" style={{ backgroundColor: colors.cardBackground, borderColor: colors.border }}>
                       <Card.Body>
                         <div className="d-flex align-items-center">
                           <div className="flex-shrink-0">
@@ -471,15 +490,15 @@ const AdminDashboard = () => {
                             </div>
                           </div>
                           <div className="flex-grow-1 ms-3">
-                            <p className="text-muted mb-1 small">Requests Today</p>
-                            <h3 className="mb-0 fw-bold">{apiUsage.requestsToday}</h3>
+                            <p className="text-muted mb-1 small" style={{ color: colors.textMuted }}>Requests Today</p>
+                            <h3 className="mb-0 fw-bold" style={{ color: colors.text }}>{apiUsage.requestsToday}</h3>
                           </div>
                         </div>
                       </Card.Body>
                     </Card>
                   </Col>
                   <Col md={6} lg={3}>
-                    <Card className="h-100 border-0 shadow-sm">
+                    <Card className="h-100 border-0 shadow-sm" style={{ backgroundColor: colors.cardBackground, borderColor: colors.border }}>
                       <Card.Body>
                         <div className="d-flex align-items-center">
                           <div className="flex-shrink-0">
@@ -488,15 +507,15 @@ const AdminDashboard = () => {
                             </div>
                           </div>
                           <div className="flex-grow-1 ms-3">
-                            <p className="text-muted mb-1 small">Avg Response</p>
-                            <h3 className="mb-0 fw-bold">{apiUsage.averageResponseTime}</h3>
+                            <p className="text-muted mb-1 small" style={{ color: colors.textMuted }}>Avg Response</p>
+                            <h3 className="mb-0 fw-bold" style={{ color: colors.text }}>{apiUsage.averageResponseTime}</h3>
                           </div>
                         </div>
                       </Card.Body>
                     </Card>
                   </Col>
                   <Col md={6} lg={3}>
-                    <Card className="h-100 border-0 shadow-sm">
+                    <Card className="h-100 border-0 shadow-sm" style={{ backgroundColor: colors.cardBackground, borderColor: colors.border }}>
                       <Card.Body>
                         <div className="d-flex align-items-center">
                           <div className="flex-shrink-0">
@@ -505,8 +524,8 @@ const AdminDashboard = () => {
                             </div>
                           </div>
                           <div className="flex-grow-1 ms-3">
-                            <p className="text-muted mb-1 small">Error Rate</p>
-                            <h3 className="mb-0 fw-bold">{apiUsage.errorRate}</h3>
+                            <p className="text-muted mb-1 small" style={{ color: colors.textMuted }}>Error Rate</p>
+                            <h3 className="mb-0 fw-bold" style={{ color: colors.text }}>{apiUsage.errorRate}</h3>
                           </div>
                         </div>
                       </Card.Body>
@@ -516,17 +535,17 @@ const AdminDashboard = () => {
 
                 <Row className="mb-4">
                   <Col>
-                    <Card className="border-0 shadow-sm">
+                    <Card className="border-0 shadow-sm" style={{ backgroundColor: colors.cardBackground, borderColor: colors.border }}>
                       <Card.Body>
-                        <h5 className="card-title mb-3">
+                        <h5 className="card-title mb-3" style={{ color: colors.text }}>
                           <i className="bi bi-bar-chart-line me-2"></i>
                           Top API Endpoints
                         </h5>
                         <Table hover className="mb-0">
-                          <thead className="table-light">
+                          <thead className="table-light" style={{ backgroundColor: colors.cardBackground }}>
                             <tr>
-                              <th>Endpoint</th>
-                              <th className="text-end">Requests</th>
+                              <th style={{ color: colors.text }}>Endpoint</th>
+                              <th className="text-end" style={{ color: colors.text }}>Requests</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -551,26 +570,26 @@ const AdminDashboard = () => {
 
             <Row>
               <Col>
-                <Card className="border-0 shadow-sm">
+                <Card className="border-0 shadow-sm" style={{ backgroundColor: colors.cardBackground, borderColor: colors.border }}>
                   <Card.Body>
-                    <h5 className="card-title mb-3">
+                    <h5 className="card-title mb-3" style={{ color: colors.text }}>
                       <i className="bi bi-shield-check me-2"></i>
                       Security & Reliability
                     </h5>
                     <ul className="list-unstyled mb-0">
-                      <li className="mb-2">
+                      <li className="mb-2" style={{ color: colors.text }}>
                         <i className="bi bi-check-circle-fill text-success me-2"></i>
                         All user passwords are stored securely
                       </li>
-                      <li className="mb-2">
+                      <li className="mb-2" style={{ color: colors.text }}>
                         <i className="bi bi-check-circle-fill text-success me-2"></i>
                         Admin access is properly restricted
                       </li>
-                      <li className="mb-2">
+                      <li className="mb-2" style={{ color: colors.text }}>
                         <i className="bi bi-check-circle-fill text-success me-2"></i>
                         API endpoints are protected with authentication
                       </li>
-                      <li className="mb-0">
+                      <li className="mb-0" style={{ color: colors.text }}>
                         <i className="bi bi-check-circle-fill text-success me-2"></i>
                         Regular database backups recommended
                       </li>
