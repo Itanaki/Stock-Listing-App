@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Container, Card, Form, Button, Row, Col, Alert, Modal, InputGroup } from "react-bootstrap";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
+import Swal from 'sweetalert2';
 
 const Profile = () => {
   const { user, setUser } = useAuth();
@@ -41,16 +42,32 @@ const Profile = () => {
         setUser(updatedUser);
         localStorage.setItem('user', JSON.stringify(updatedUser));
         setIsEditing(false);
-        setMessage({ type: "success", text: "Profile updated successfully!" });
-        setTimeout(() => setMessage({ type: "", text: "" }), 3000);
+        Swal.fire({
+          title: 'Success!',
+          text: 'Profile updated successfully!',
+          icon: 'success',
+          confirmButtonColor: '#3085d6'
+        });
       }
-    } catch (err) { setMessage({ type: "danger", text: "Error updating profile" }); }
+    } catch (err) {
+      Swal.fire({
+        title: 'Error!',
+        text: 'Error updating profile',
+        icon: 'error',
+        confirmButtonColor: '#3085d6'
+      });
+    }
   };
 
   const handlePasswordChange = async (e) => {
     e.preventDefault();
     if (pwdData.newPassword !== pwdData.confirmPassword) {
-      return alert("New passwords do not match!");
+      return Swal.fire({
+        title: 'Error!',
+        text: 'New passwords do not match!',
+        icon: 'error',
+        confirmButtonColor: '#3085d6'
+      });
     }
 
     try {
@@ -71,12 +88,28 @@ const Profile = () => {
       if (response.ok) {
         setShowModal(false);
         setPwdData({ oldPassword: "", newPassword: "", confirmPassword: "" });
-        setMessage({ type: "success", text: "Password changed successfully!" });
-        setTimeout(() => setMessage({ type: "", text: "" }), 3000);
+        Swal.fire({
+          title: 'Success!',
+          text: 'Password changed successfully!',
+          icon: 'success',
+          confirmButtonColor: '#3085d6'
+        });
       } else {
-        alert(result.error);
+        Swal.fire({
+          title: 'Error!',
+          text: result.error,
+          icon: 'error',
+          confirmButtonColor: '#3085d6'
+        });
       }
-    } catch (err) { alert("Error changing password"); }
+    } catch (err) {
+      Swal.fire({
+        title: 'Error!',
+        text: 'Error changing password',
+        icon: 'error',
+        confirmButtonColor: '#3085d6'
+      });
+    }
   };
 
   const getInitials = (username) => {

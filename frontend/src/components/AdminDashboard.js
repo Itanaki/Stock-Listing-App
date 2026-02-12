@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { Container, Row, Col, Card, Table, Badge, Button, Nav } from 'react-bootstrap';
+import Swal from 'sweetalert2';
 import './AdminDashboard.css';
 
 const AdminDashboard = () => {
@@ -14,6 +15,7 @@ const AdminDashboard = () => {
   const [systemHealth, setSystemHealth] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [userStatus, setUserStatus] = useState({}); // Track status per user: { odId: 'deleting' | 'updating' | null }
 
   useEffect(() => {
     // Load initial data
@@ -107,9 +109,23 @@ const AdminDashboard = () => {
   };
 
   const handleDeleteUser = async (userId) => {
-    if (!window.confirm('Are you sure you want to delete this user?')) {
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: 'Are you sure you want to delete this user?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
+    });
+
+    if (!result.isConfirmed) {
       return;
     }
+
+    // Set inline status and close modal - user can continue working
+    setUserStatus(prev => ({ ...prev, [userId]: 'deleting' }));
 
     try {
       const token = localStorage.getItem('token');
@@ -122,17 +138,58 @@ const AdminDashboard = () => {
 
       if (response.ok) {
         setUsers(users.filter(u => u._id !== userId));
-        loadStats(); // Refresh stats
+        setUserStatus(prev => ({ ...prev, [userId]: null }));
+        loadStats();
+        Swal.fire({
+          title: 'Deleted!',
+          text: 'User has been deleted successfully.',
+          icon: 'success',
+          confirmButtonColor: '#3085d6',
+          timer: 1500,
+          showConfirmButton: false
+        });
       } else {
         const data = await response.json();
-        alert(data.error || 'Failed to delete user');
+        setUserStatus(prev => ({ ...prev, [userId]: null }));
+        Swal.fire({
+          title: 'Error!',
+          text: data.error || 'Failed to delete user',
+          icon: 'error',
+          confirmButtonColor: '#3085d6'
+        });
       }
     } catch (err) {
-      alert('Failed to delete user');
+      setUserStatus(prev => ({ ...prev, [userId]: null }));
+      Swal.fire({
+        title: 'Error!',
+        text: 'Failed to delete user',
+        icon: 'error',
+        confirmButtonColor: '#3085d6'
+      });
     }
   };
 
   const handleToggleAdmin = async (userId, currentStatus) => {
+    const action = currentStatus ? 'remove admin privileges from' : 'make admin';
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: `Do you want to ${action} this user?`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No'
+    });
+
+    if (!result.isConfirmed) {
+      return;
+    }
+
+    // Set inline status and close modal - user can continue working
+    const statusText = currentStatus ? 'removing-admin' : 'making-admin';
+    setUserStatus(prev => ({ ...prev, [userId]: statusText }));
+
     try {
       const token = localStorage.getItem('token');
       const response = await fetch(`http://localhost:5000/api/admin/users/${userId}/admin`, {
@@ -147,13 +204,34 @@ const AdminDashboard = () => {
       if (response.ok) {
         const data = await response.json();
         setUsers(users.map(u => u._id === userId ? data.user : u));
-        loadStats(); // Refresh stats
+        setUserStatus(prev => ({ ...prev, [userId]: null }));
+        loadStats();
+        Swal.fire({
+          title: 'Success!',
+          text: 'User admin status updated successfully.',
+          icon: 'success',
+          confirmButtonColor: '#3085d6',
+          timer: 1500,
+          showConfirmButton: false
+        });
       } else {
         const data = await response.json();
-        alert(data.error || 'Failed to update user');
+        setUserStatus(prev => ({ ...prev, [userId]: null }));
+        Swal.fire({
+          title: 'Error!',
+          text: data.error || 'Failed to update user',
+          icon: 'error',
+          confirmButtonColor: '#3085d6'
+        });
       }
     } catch (err) {
-      alert('Failed to update user');
+      setUserStatus(prev => ({ ...prev, [userId]: null }));
+      Swal.fire({
+        title: 'Error!',
+        text: 'Failed to update user',
+        icon: 'error',
+        confirmButtonColor: '#3085d6'
+      });
     }
   };
 
@@ -396,6 +474,7 @@ const AdminDashboard = () => {
                             <th style={{ color: colors.text, backgroundColor: colors.cardBackground, borderColor: colors.border }}>Username</th>
                             <th style={{ color: colors.text, backgroundColor: colors.cardBackground, borderColor: colors.border }}>Email</th>
                             <th style={{ color: colors.text, backgroundColor: colors.cardBackground, borderColor: colors.border }}>Role</th>
+                            <th style={{ color: colors.text, backgroundColor: colors.cardBackground, borderColor: colors.border }}>Status</th>
                             <th style={{ color: colors.text, backgroundColor: colors.cardBackground, borderColor: colors.border }}>Favorites</th>
                             <th style={{ color: colors.text, backgroundColor: colors.cardBackground, borderColor: colors.border }}>Created</th>
                             <th className="text-end" style={{ color: colors.text, backgroundColor: colors.cardBackground, borderColor: colors.border }}>Actions</th>
@@ -414,6 +493,29 @@ const AdminDashboard = () => {
                                   {u.isAdmin ? 'Admin' : 'User'}
                                 </Badge>
                               </td>
+                              <td className="align-middle">
+                                {userStatus[u._id] === 'deleting' && (
+                                  <Badge bg="danger" className="d-flex align-items-center" style={{ width: 'fit-content' }}>
+                                    <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                                    Deleting...
+                                  </Badge>
+                                )}
+                                {userStatus[u._id] === 'making-admin' && (
+                                  <Badge bg="primary" className="d-flex align-items-center" style={{ width: 'fit-content' }}>
+                                    <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                                    Making Admin...
+                                  </Badge>
+                                )}
+                                {userStatus[u._id] === 'removing-admin' && (
+                                  <Badge bg="info" className="d-flex align-items-center" style={{ width: 'fit-content' }}>
+                                    <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                                    Removing Admin...
+                                  </Badge>
+                                )}
+                                {!userStatus[u._id] && (
+                                  <Badge bg="success">Active</Badge>
+                                )}
+                              </td>
                               <td className="align-middle" style={{ color: colors.text }}>{u.favorites?.length || 0}</td>
                               <td className="align-middle" style={{ color: colors.text }}>
                                 {new Date(u.createdAt).toLocaleDateString()}
@@ -424,7 +526,7 @@ const AdminDashboard = () => {
                                   size="sm"
                                   className="me-2"
                                   onClick={() => handleToggleAdmin(u._id, u.isAdmin)}
-                                  disabled={u._id === user._id || u._id === user.id}
+                                  disabled={u._id === user._id || u._id === user.id || !!userStatus[u._id]}
                                 >
                                   <i className="bi bi-shield-check me-1"></i>
                                   {u.isAdmin ? 'Remove Admin' : 'Make Admin'}
@@ -433,7 +535,7 @@ const AdminDashboard = () => {
                                   variant="outline-danger"
                                   size="sm"
                                   onClick={() => handleDeleteUser(u._id)}
-                                  disabled={u._id === user._id || u._id === user.id}
+                                  disabled={u._id === user._id || u._id === user.id || !!userStatus[u._id]}
                                 >
                                   <i className="bi bi-trash me-1"></i>
                                   Delete

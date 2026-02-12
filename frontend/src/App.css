@@ -97,6 +97,52 @@ body.dark-mode .form-control::placeholder {
   opacity: 1;
 }
 
+/* SweetAlert2 Dark Mode Styles */
+body.dark-mode .swal2-popup {
+  background-color: #1e1e1e !important;
+  color: #ffffff !important;
+}
+
+body.dark-mode .swal2-title {
+  color: #ffffff !important;
+}
+
+body.dark-mode .swal2-html-container {
+  color: #adb5bd !important;
+}
+
+body.dark-mode .swal2-content {
+  color: #adb5bd !important;
+}
+
+body.dark-mode .swal2-icon.swal2-warning {
+  border-color: #f8bb86 !important;
+  color: #f8bb86 !important;
+}
+
+body.dark-mode .swal2-icon.swal2-success {
+  border-color: #a5dc86 !important;
+  color: #a5dc86 !important;
+}
+
+body.dark-mode .swal2-icon.swal2-error {
+  border-color: #f27474 !important;
+}
+
+body.dark-mode .swal2-icon.swal2-info {
+  border-color: #3fc3ee !important;
+  color: #3fc3ee !important;
+}
+
+body.dark-mode .swal2-validation-message {
+  background-color: #2a2a2a !important;
+  color: #f27474 !important;
+}
+
+body.dark-mode .swal2-loading .swal2-confirm {
+  border-color: transparent !important;
+}
+
 body.dark-mode input::placeholder {
   color: #adb5bd;
   opacity: 1;

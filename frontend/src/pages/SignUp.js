@@ -4,6 +4,7 @@ import { Container, Row, Col, Form, Button, Alert } from 'react-bootstrap';
 import { userAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import Swal from 'sweetalert2';
 import './Auth.css';
 import { validateAll, isValid, validateName, validateEmail, validatePassword } from '../utils/validator';
 
@@ -76,9 +77,25 @@ const SignUp = () => {
       const response = await userAPI.register(payload);
 
       login(response.user, response.token);
+      
+      // Show success modal
+      await Swal.fire({
+        title: 'Congratulations!',
+        text: 'Your account has been created successfully!',
+        icon: 'success',
+        confirmButtonColor: '#3085d6',
+        timer: 2000,
+        showConfirmButton: false
+      });
+      
       navigate(response.user.isAdmin ? '/admin' : '/');
     } catch (err) {
-      setError(err?.message || 'Registration failed. Please try again.');
+      Swal.fire({
+        title: 'Registration Failed',
+        text: err?.message || 'Registration failed. Please try again.',
+        icon: 'error',
+        confirmButtonColor: '#3085d6'
+      });
       if (err?.code === 'EMAIL_TAKEN') {
         setFieldErrors(prev => ({ ...prev, email: 'This email is already registered.' }));
         setTouched(prev => ({ ...prev, email: true }));

@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import userAPI from '../services/api';
+import Swal from 'sweetalert2';
 
 const FavoritesManager = ({ children }) => {
   const { user, isAuthenticated } = useAuth();
@@ -28,7 +29,12 @@ const FavoritesManager = ({ children }) => {
 
   const toggleFavorite = async (symbol) => {
     if (!isAuthenticated || !user?._id) { // 3. CHANGE: Use user._id
-      alert('Please log in to add favorites');
+      Swal.fire({
+        title: 'Login Required',
+        text: 'Please log in to add favorites',
+        icon: 'info',
+        confirmButtonColor: '#3085d6'
+      });
       return;
     }
     
@@ -37,14 +43,35 @@ const FavoritesManager = ({ children }) => {
         // 4. CHANGE: Use user._id
         await userAPI.removeFavorite(user._id, symbol);
         setFavorites((prev) => prev.filter((s) => s !== symbol));
+        Swal.fire({
+          title: 'Removed!',
+          text: `${symbol} removed from favorites`,
+          icon: 'success',
+          confirmButtonColor: '#3085d6',
+          timer: 1500,
+          showConfirmButton: false
+        });
       } else {
         // 5. CHANGE: Use user._id
         await userAPI.addFavorite(user._id, symbol);
         setFavorites((prev) => [...prev, symbol]);
+        Swal.fire({
+          title: 'Added!',
+          text: `${symbol} added to favorites`,
+          icon: 'success',
+          confirmButtonColor: '#3085d6',
+          timer: 1500,
+          showConfirmButton: false
+        });
       }
     } catch (error) {
       console.error('Failed to toggle favorite:', error);
-      alert('Failed to update favorite. Please try again.');
+      Swal.fire({
+        title: 'Error!',
+        text: 'Failed to update favorite. Please try again.',
+        icon: 'error',
+        confirmButtonColor: '#3085d6'
+      });
     }
   };
 

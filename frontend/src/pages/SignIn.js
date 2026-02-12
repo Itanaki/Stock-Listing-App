@@ -4,6 +4,7 @@ import { Container, Row, Col, Form, Button, Alert } from 'react-bootstrap';
 import { userAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import Swal from 'sweetalert2';
 import './Auth.css';
 
 const SignIn = () => {
@@ -48,6 +49,16 @@ const SignIn = () => {
       // Save user data and token to context and localStorage
       login(response.user, response.token);
       
+      // Show success modal
+      await Swal.fire({
+        title: 'Welcome!',
+        text: `Successfully signed in as ${response.user.name || response.user.email}`,
+        icon: 'success',
+        confirmButtonColor: '#3085d6',
+        timer: 1500,
+        showConfirmButton: false
+      });
+      
       // Redirect based on user role
       if (response.user.isAdmin) {
         navigate('/admin');
@@ -55,7 +66,12 @@ const SignIn = () => {
         navigate('/');
       }
     } catch (err) {
-      setError(err.message || 'Login failed. Please try again.');
+      Swal.fire({
+        title: 'Login Failed',
+        text: err.message || 'Login failed. Please try again.',
+        icon: 'error',
+        confirmButtonColor: '#3085d6'
+      });
     } finally {
       setLoading(false);
     }
