@@ -1,8 +1,27 @@
-import React, { useState } from 'react';
-import { Container, Row, Col, Form, Card, Button, InputGroup, Table, Accordion } from 'react-bootstrap';
+import React, { useState, useMemo } from 'react';
+import { Container, Row, Col, Form, Card, Button, InputGroup, Table, Accordion, Badge } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+
+// Market indices data
+const marketIndices = {
+  'United States': [
+    { name: 'S&P 500', value: 5127.85, change: 45.32, changePercent: 0.89 },
+    { name: 'NASDAQ', value: 16274.94, change: 123.45, changePercent: 0.76 },
+    { name: 'DOW', value: 38989.83, change: 215.12, changePercent: 0.55 }
+  ],
+  'India': [
+    { name: 'NIFTY 50', value: 22147.00, change: 145.30, changePercent: 0.66 },
+    { name: 'SENSEX', value: 73145.00, change: 456.25, changePercent: 0.63 }
+  ],
+  'United Kingdom': [
+    { name: 'FTSE 100', value: 7652.40, change: 32.15, changePercent: 0.42 }
+  ],
+  'Japan': [
+    { name: 'NIKKEI 225', value: 38487.24, change: -124.56, changePercent: -0.32 }
+  ]
+};
 
 // Sample stock data with prices
 const sampleStocks = {
@@ -47,15 +66,34 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
   const { colors } = useTheme();
   const [selectedCountry, setSelectedCountry] = useState('United States');
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedFilter, setSelectedFilter] = useState('All');
   const [selectedSector, setSelectedSector] = useState('');
+  const [selectedExchange, setSelectedExchange] = useState('');
+  const [priceRange, setPriceRange] = useState({ min: '', max: '' });
   const [sortBy, setSortBy] = useState('symbol');
   const [sortOrder, setSortOrder] = useState('asc');
 
   const allStocks = sampleStocks[selectedCountry] || [];
+  const currentIndices = marketIndices[selectedCountry] || [];
 
-  // Get unique sectors
+  // Get unique sectors and exchanges
   const sectors = [...new Set(allStocks.map(stock => stock.sector))];
+  const exchanges = [...new Set(allStocks.map(stock => stock.exchange))];
+
+  // Calculate quick stats
+  const quickStats = useMemo(() => {
+    const topGainer = [...allStocks].sort((a, b) => b.changePercent - a.changePercent)[0];
+    const topLoser = [...allStocks].sort((a, b) => a.changePercent - b.changePercent)[0];
+    const sectorCounts = allStocks.reduce((acc, stock) => {
+      acc[stock.sector] = (acc[stock.sector] || 0) + 1;
+      return acc;
+    }, {});
+    return { topGainer, topLoser, sectorCounts };
+  }, [allStocks]);
+
+  // Get favorite stocks for watchlist preview
+  const favoriteStocks = useMemo(() => {
+    return allStocks.filter(stock => favorites.includes(stock.symbol)).slice(0, 5);
+  }, [allStocks, favorites]);
 
   // Filter stocks
   let filteredStocks = allStocks.filter(stock =>
@@ -63,14 +101,20 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
     stock.symbol.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  if (selectedFilter === 'Top Gainers') {
-    filteredStocks = filteredStocks.filter(stock => stock.changePercent > 0).sort((a, b) => b.changePercent - a.changePercent);
-  } else if (selectedFilter === 'Top Losers') {
-    filteredStocks = filteredStocks.filter(stock => stock.changePercent < 0).sort((a, b) => a.changePercent - b.changePercent);
-  }
-
   if (selectedSector) {
     filteredStocks = filteredStocks.filter(stock => stock.sector === selectedSector);
+  }
+
+  if (selectedExchange) {
+    filteredStocks = filteredStocks.filter(stock => stock.exchange === selectedExchange);
+  }
+
+  if (priceRange.min !== '') {
+    filteredStocks = filteredStocks.filter(stock => stock.price >= parseFloat(priceRange.min));
+  }
+
+  if (priceRange.max !== '') {
+    filteredStocks = filteredStocks.filter(stock => stock.price <= parseFloat(priceRange.max));
   }
 
   // Sort stocks
@@ -113,109 +157,285 @@ const StockListing = ({ favorites = [], toggleFavorite }) => {
     }
   };
 
+  const clearAllFilters = () => {
+    setSelectedSector('');
+    setSelectedExchange('');
+    setPriceRange({ min: '', max: '' });
+    setSearchTerm('');
+  };
+
+  const getMarketStatus = () => {
+    const now = new Date();
+    const hour = now.getHours();
+    const day = now.getDay();
+    // Simple market hours check (9:30 AM - 4:00 PM ET for US markets)
+    if (day >= 1 && day <= 5 && hour >= 9 && hour < 16) {
+      return { status: 'Open', color: 'success' };
+    }
+    return { status: 'Closed', color: 'danger' };
+  };
+
+  const marketStatus = getMarketStatus();
+
   return (
     <Container fluid className="py-4 min-vh-100" style={{ backgroundColor: colors.background }}>
       <Row>
         {/* Sidebar */}
         <Col lg={3} xl={2} className="mb-4">
-          <Card className="shadow-sm border-0 sticky-top" style={{ top: '20px' }}>
-            <Card.Body>
-              <h6 className="fw-bold mb-3 text-uppercase text-muted" style={{ fontSize: '0.85rem' }}>
-                <i className="bi bi-funnel me-2"></i>FILTER
-              </h6>
+          <div className="sticky-top" style={{ top: '20px' }}>
+            {/* Market Summary Card */}
+            <Card className="shadow-sm border-0 mb-3">
+              <Card.Body>
+                <div className="d-flex justify-content-between align-items-center mb-2">
+                  <h6 className="fw-bold mb-0 text-uppercase text-muted" style={{ fontSize: '0.85rem' }}>
+                    <i className="bi bi-graph-up me-2"></i>Market
+                  </h6>
+                  <Badge bg={marketStatus.color} className="px-2 py-1" style={{ fontSize: '0.7rem' }}>
+                    {marketStatus.status}
+                  </Badge>
+                </div>
+                {currentIndices.map((index, i) => (
+                  <div key={i} className={`${i > 0 ? 'mt-2 pt-2 border-top' : ''}`}>
+                    <div className="d-flex justify-content-between align-items-center">
+                      <small className="fw-bold">{index.name}</small>
+                      <small className={index.changePercent >= 0 ? 'text-success' : 'text-danger'}>
+                        {index.changePercent >= 0 ? '+' : ''}{index.changePercent.toFixed(2)}%
+                      </small>
+                    </div>
+                    <div className="d-flex justify-content-between align-items-center">
+                      <small className="text-muted">{index.value.toLocaleString()}</small>
+                      <small className={`text-muted ${index.changePercent >= 0 ? 'text-success' : 'text-danger'}`}>
+                        {index.changePercent >= 0 ? '+' : ''}{index.change.toFixed(2)}
+                      </small>
+                    </div>
+                  </div>
+                ))}
+              </Card.Body>
+            </Card>
 
-              {/* Country Filter */}
-              <div className="mb-4">
-                <label className="form-label fw-bold small">Country</label>
-                <Form.Select
-                  value={selectedCountry}
-                  onChange={(e) => setSelectedCountry(e.target.value)}
-                  size="sm"
-                >
-                  {Object.keys(sampleStocks).map(country => (
-                    <option key={country} value={country}>{country}</option>
+            {/* Watchlist Preview (if authenticated) */}
+            {isAuthenticated && favoriteStocks.length > 0 && (
+              <Card className="shadow-sm border-0 mb-3">
+                <Card.Body>
+                  <div className="d-flex justify-content-between align-items-center mb-2">
+                    <h6 className="fw-bold mb-0 text-uppercase text-muted" style={{ fontSize: '0.85rem' }}>
+                      <i className="bi bi-star-fill me-2"></i>Watchlist
+                    </h6>
+                    <Button
+                      variant="link"
+                      size="sm"
+                      className="p-0 text-decoration-none"
+                      onClick={() => navigate('/favorites')}
+                      style={{ fontSize: '0.75rem' }}
+                    >
+                      View All
+                    </Button>
+                  </div>
+                  {favoriteStocks.map((stock) => (
+                    <div key={stock.symbol} className="d-flex justify-content-between align-items-center py-1 border-bottom">
+                      <div>
+                        <div className="fw-bold" style={{ fontSize: '0.85rem' }}>{stock.symbol}</div>
+                        <small className="text-muted" style={{ fontSize: '0.7rem' }}>
+                          {getCurrencySymbol(stock.currency)}{stock.price.toFixed(2)}
+                        </small>
+                      </div>
+                      <small className={stock.changePercent >= 0 ? 'text-success' : 'text-danger'}>
+                        {stock.changePercent >= 0 ? '+' : ''}{stock.changePercent.toFixed(2)}%
+                      </small>
+                    </div>
                   ))}
-                </Form.Select>
-              </div>
+                </Card.Body>
+              </Card>
+            )}
 
-              {/* Quick Filters */}
-              <div className="mb-3">
-                <Form.Check
-                  type="radio"
-                  label="All"
-                  name="filter"
-                  id="filter-all"
-                  checked={selectedFilter === 'All'}
-                  onChange={() => setSelectedFilter('All')}
-                  className="mb-2"
-                />
-                <Form.Check
-                  type="radio"
-                  label="Top Gainers"
-                  name="filter"
-                  id="filter-gainers"
-                  checked={selectedFilter === 'Top Gainers'}
-                  onChange={() => setSelectedFilter('Top Gainers')}
-                  className="mb-2 text-success"
-                />
-                <Form.Check
-                  type="radio"
-                  label="Top Losers"
-                  name="filter"
-                  id="filter-losers"
-                  checked={selectedFilter === 'Top Losers'}
-                  onChange={() => setSelectedFilter('Top Losers')}
-                  className="mb-2 text-danger"
-                />
-              </div>
+            {/* Filters Card */}
+            <Card className="shadow-sm border-0 mb-3">
+              <Card.Body>
+                <h6 className="fw-bold mb-3 text-uppercase text-muted" style={{ fontSize: '0.85rem' }}>
+                  <i className="bi bi-funnel me-2"></i>FILTERS
+                </h6>
 
-              {/* Sectors */}
-              <Accordion flush className="border-top pt-3">
-                <Accordion.Item eventKey="0" className="border-0">
-                  <Accordion.Header className="p-0">
-                    <small className="fw-bold">Sectors</small>
-                  </Accordion.Header>
-                  <Accordion.Body className="px-0">
-                    <Form.Check
-                      type="radio"
-                      label="All Sectors"
-                      name="sector"
-                      id="sector-all"
-                      checked={selectedSector === ''}
-                      onChange={() => setSelectedSector('')}
-                      className="mb-2"
-                    />
-                    {sectors.map(sector => (
+                {/* Country Filter */}
+                <div className="mb-3">
+                  <label className="form-label fw-bold small">Country</label>
+                  <Form.Select
+                    value={selectedCountry}
+                    onChange={(e) => setSelectedCountry(e.target.value)}
+                    size="sm"
+                  >
+                    {Object.keys(sampleStocks).map(country => (
+                      <option key={country} value={country}>{country}</option>
+                    ))}
+                  </Form.Select>
+                </div>
+
+                {/* Exchange Filter */}
+                <div className="mb-3">
+                  <label className="form-label fw-bold small">Exchange</label>
+                  <Form.Select
+                    value={selectedExchange}
+                    onChange={(e) => setSelectedExchange(e.target.value)}
+                    size="sm"
+                  >
+                    <option value="">All Exchanges</option>
+                    {exchanges.map(exchange => (
+                      <option key={exchange} value={exchange}>{exchange}</option>
+                    ))}
+                  </Form.Select>
+                </div>
+
+                {/* Price Range Filter */}
+                <div className="mb-3">
+                  <label className="form-label fw-bold small">Price Range</label>
+                  <Row className="g-2">
+                    <Col xs={6}>
+                      <Form.Control
+                        type="number"
+                        placeholder="Min"
+                        size="sm"
+                        value={priceRange.min}
+                        onChange={(e) => setPriceRange({ ...priceRange, min: e.target.value })}
+                      />
+                    </Col>
+                    <Col xs={6}>
+                      <Form.Control
+                        type="number"
+                        placeholder="Max"
+                        size="sm"
+                        value={priceRange.max}
+                        onChange={(e) => setPriceRange({ ...priceRange, max: e.target.value })}
+                      />
+                    </Col>
+                  </Row>
+                </div>
+
+                {/* Sort Options */}
+                <div className="mb-3">
+                  <label className="form-label fw-bold small">Sort By</label>
+                  <Form.Select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                    size="sm"
+                    className="mb-2"
+                  >
+                    <option value="symbol">Symbol</option>
+                    <option value="price">Price</option>
+                    <option value="change">% Change</option>
+                  </Form.Select>
+                  <div className="d-flex gap-2">
+                    <Button
+                      variant={sortOrder === 'asc' ? 'primary' : 'outline-secondary'}
+                      size="sm"
+                      className="flex-fill"
+                      onClick={() => setSortOrder('asc')}
+                    >
+                      <i className="bi bi-sort-up"></i> Asc
+                    </Button>
+                    <Button
+                      variant={sortOrder === 'desc' ? 'primary' : 'outline-secondary'}
+                      size="sm"
+                      className="flex-fill"
+                      onClick={() => setSortOrder('desc')}
+                    >
+                      <i className="bi bi-sort-down"></i> Desc
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Sectors */}
+                <Accordion flush className="border-top pt-3">
+                  <Accordion.Item eventKey="0" className="border-0">
+                    <Accordion.Header className="p-0">
+                      <small className="fw-bold">Sectors</small>
+                    </Accordion.Header>
+                    <Accordion.Body className="px-0">
                       <Form.Check
-                        key={sector}
                         type="radio"
-                        label={sector}
+                        label="All Sectors"
                         name="sector"
-                        id={`sector-${sector}`}
-                        checked={selectedSector === sector}
-                        onChange={() => setSelectedSector(sector)}
+                        id="sector-all"
+                        checked={selectedSector === ''}
+                        onChange={() => setSelectedSector('')}
                         className="mb-2"
                       />
-                    ))}
-                  </Accordion.Body>
-                </Accordion.Item>
-              </Accordion>
+                      {sectors.map(sector => (
+                        <Form.Check
+                          key={sector}
+                          type="radio"
+                          label={sector}
+                          name="sector"
+                          id={`sector-${sector}`}
+                          checked={selectedSector === sector}
+                          onChange={() => setSelectedSector(sector)}
+                          className="mb-2"
+                        />
+                      ))}
+                    </Accordion.Body>
+                  </Accordion.Item>
+                </Accordion>
 
-              {/* Clear Filters */}
-              <Button
-                variant="outline-secondary"
-                size="sm"
-                className="w-100 mt-3"
-                onClick={() => {
-                  setSelectedFilter('All');
-                  setSelectedSector('');
-                  setSearchTerm('');
-                }}
-              >
-                Clear Filters
-              </Button>
-            </Card.Body>
-          </Card>
+                {/* Clear Filters */}
+                <Button
+                  variant="outline-secondary"
+                  size="sm"
+                  className="w-100 mt-3"
+                  onClick={clearAllFilters}
+                >
+                  <i className="bi bi-x-circle me-2"></i>Clear Filters
+                </Button>
+              </Card.Body>
+            </Card>
+
+            {/* Quick Stats Card */}
+            <Card className="shadow-sm border-0">
+              <Card.Body>
+                <h6 className="fw-bold mb-3 text-uppercase text-muted" style={{ fontSize: '0.85rem' }}>
+                  <i className="bi bi-bar-chart me-2"></i>Quick Stats
+                </h6>
+                
+                {/* Top Gainer */}
+                {quickStats.topGainer && (
+                  <div className="mb-2 pb-2 border-bottom">
+                    <small className="text-muted d-block">Top Gainer</small>
+                    <div className="d-flex justify-content-between align-items-center">
+                      <span className="fw-bold" style={{ fontSize: '0.85rem' }}>
+                        {quickStats.topGainer.symbol}
+                      </span>
+                      <span className="text-success fw-bold" style={{ fontSize: '0.85rem' }}>
+                        +{quickStats.topGainer.changePercent.toFixed(2)}%
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {/* Top Loser */}
+                {quickStats.topLoser && (
+                  <div className="mb-2 pb-2 border-bottom">
+                    <small className="text-muted d-block">Top Loser</small>
+                    <div className="d-flex justify-content-between align-items-center">
+                      <span className="fw-bold" style={{ fontSize: '0.85rem' }}>
+                        {quickStats.topLoser.symbol}
+                      </span>
+                      <span className="text-danger fw-bold" style={{ fontSize: '0.85rem' }}>
+                        {quickStats.topLoser.changePercent.toFixed(2)}%
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {/* Sector Breakdown */}
+                <div>
+                  <small className="text-muted d-block mb-1">Stocks by Sector</small>
+                  {Object.entries(quickStats.sectorCounts).map(([sector, count]) => (
+                    <div key={sector} className="d-flex justify-content-between align-items-center mb-1">
+                      <small style={{ fontSize: '0.8rem' }}>{sector}</small>
+                      <Badge bg="secondary" pill style={{ fontSize: '0.7rem' }}>{count}</Badge>
+                    </div>
+                  ))}
+                </div>
+              </Card.Body>
+            </Card>
+          </div>
         </Col>
 
         {/* Main Content */}
