@@ -27,9 +27,13 @@ const Profile = () => {
   const handleProfileSave = async (e) => {
     e.preventDefault();
     try {
+      const token = localStorage.getItem('token');
       const response = await fetch(`http://localhost:5000/api/users/${user._id}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
         body: JSON.stringify(formData),
       });
       const updatedUser = await response.json();
@@ -50,9 +54,13 @@ const Profile = () => {
     }
 
     try {
+      const token = localStorage.getItem('token');
       const response = await fetch(`http://localhost:5000/api/users/${user._id}/password`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
         body: JSON.stringify({
           oldPassword: pwdData.oldPassword,
           newPassword: pwdData.newPassword
@@ -76,14 +84,14 @@ const Profile = () => {
   };
 
   return (
-    <Container fluid className="py-4" style={{ backgroundColor: '#f5f7fa', minHeight: '100vh' }}>
+    <Container fluid className="py-4" style={{ backgroundColor: colors.background, minHeight: '100vh' }}>
       <Container className="py-4">
         <Row className="justify-content-center">
           <Col lg={8} xl={7}>
             {/* Page Header */}
             <div className="mb-4">
-              <h2 className="fw-bold mb-1">My Profile</h2>
-              <p className="text-muted">Manage your account information and settings</p>
+              <h2 className="fw-bold mb-1" style={{ color: colors.text }}>My Profile</h2>
+              <p className="text-muted" style={{ color: colors.textMuted }}>Manage your account information and settings</p>
             </div>
 
             {message.text && (
@@ -99,16 +107,16 @@ const Profile = () => {
             )}
 
             {/* Profile Card */}
-            <Card className="shadow-sm border-0 mb-4">
+            <Card className="shadow-sm border-0 mb-4" style={{ backgroundColor: colors.cardBackground, borderColor: colors.border }}>
               <Card.Body className="p-4">
                 {/* Profile Header with Avatar */}
-                <div className="d-flex align-items-center mb-4 pb-4 border-bottom">
+                <div className="d-flex align-items-center mb-4 pb-4 border-bottom" style={{ borderColor: colors.border }}>
                   <div 
                     className="rounded-circle d-flex align-items-center justify-content-center me-3"
                     style={{
                       width: '80px',
                       height: '80px',
-                      backgroundColor: '#e7f3ff',
+                      backgroundColor: colors.isDarkMode ? '#2a3f5f' : '#e7f3ff',
                       fontSize: '1.75rem',
                       fontWeight: '600',
                       color: '#0d6efd'
@@ -117,8 +125,8 @@ const Profile = () => {
                     {getInitials(user?.username)}
                   </div>
                   <div className="flex-grow-1">
-                    <h4 className="mb-1 fw-bold">{user?.username}</h4>
-                    <p className="text-muted mb-0">
+                    <h4 className="mb-1 fw-bold" style={{ color: colors.text }}>{user?.username}</h4>
+                    <p className="text-muted mb-0" style={{ color: colors.textMuted }}>
                       <i className="bi bi-envelope me-2"></i>
                       {user?.email}
                     </p>
@@ -137,7 +145,7 @@ const Profile = () => {
 
                 {/* Profile Form */}
                 <Form onSubmit={handleProfileSave}>
-                  <h6 className="fw-bold mb-3 text-uppercase text-muted" style={{ fontSize: '0.85rem' }}>
+                  <h6 className="fw-bold mb-3 text-uppercase text-muted" style={{ fontSize: '0.85rem', color: colors.textMuted }}>
                     <i className="bi bi-person-circle me-2"></i>
                     Account Information
                   </h6>
@@ -145,9 +153,9 @@ const Profile = () => {
                   <Row>
                     <Col md={6}>
                       <Form.Group className="mb-3">
-                        <Form.Label className="fw-500 small">Username</Form.Label>
+                        <Form.Label className="fw-500 small" style={{ color: colors.text }}>Username</Form.Label>
                         <InputGroup>
-                          <InputGroup.Text className="bg-white">
+                          <InputGroup.Text style={{ backgroundColor: colors.cardBackground, borderColor: colors.border, color: colors.text }}>
                             <i className="bi bi-person"></i>
                           </InputGroup.Text>
                           <Form.Control 
@@ -155,7 +163,11 @@ const Profile = () => {
                             value={formData.username} 
                             onChange={(e) => setFormData({...formData, username: e.target.value})}
                             disabled={!isEditing}
-                            style={{ backgroundColor: !isEditing ? "#f8f9fa" : "#fff" }}
+                            style={{ 
+                              backgroundColor: !isEditing ? colors.background : colors.cardBackground,
+                              color: colors.text,
+                              borderColor: colors.border
+                            }}
                             placeholder="Enter username"
                           />
                         </InputGroup>
@@ -163,9 +175,9 @@ const Profile = () => {
                     </Col>
                     <Col md={6}>
                       <Form.Group className="mb-3">
-                        <Form.Label className="fw-500 small">Email Address</Form.Label>
+                        <Form.Label className="fw-500 small" style={{ color: colors.text }}>Email Address</Form.Label>
                         <InputGroup>
-                          <InputGroup.Text className="bg-white">
+                          <InputGroup.Text style={{ backgroundColor: colors.cardBackground, borderColor: colors.border, color: colors.text }}>
                             <i className="bi bi-envelope"></i>
                           </InputGroup.Text>
                           <Form.Control 
@@ -174,7 +186,11 @@ const Profile = () => {
                             value={formData.email} 
                             onChange={(e) => setFormData({...formData, email: e.target.value})}
                             disabled={!isEditing}
-                            style={{ backgroundColor: !isEditing ? "#f8f9fa" : "#fff" }}
+                            style={{ 
+                              backgroundColor: !isEditing ? colors.background : colors.cardBackground,
+                              color: colors.text,
+                              borderColor: colors.border
+                            }}
                             placeholder="Enter email"
                           />
                         </InputGroup>
@@ -183,7 +199,7 @@ const Profile = () => {
                   </Row>
 
                   {isEditing && (
-                    <div className="d-flex gap-2 mt-4 pt-3 border-top">
+                    <div className="d-flex gap-2 mt-4 pt-3 border-top" style={{ borderColor: colors.border }}>
                       <Button 
                         variant="primary" 
                         type="submit" 
@@ -211,16 +227,16 @@ const Profile = () => {
             </Card>
 
             {/* Security Card */}
-            <Card className="shadow-sm border-0">
+            <Card className="shadow-sm border-0" style={{ backgroundColor: colors.cardBackground, borderColor: colors.border }}>
               <Card.Body className="p-4">
-                <h6 className="fw-bold mb-3 text-uppercase text-muted" style={{ fontSize: '0.85rem' }}>
+                <h6 className="fw-bold mb-3 text-uppercase text-muted" style={{ fontSize: '0.85rem', color: colors.textMuted }}>
                   <i className="bi bi-shield-lock me-2"></i>
                   Security Settings
                 </h6>
-                <div className="d-flex justify-content-between align-items-center p-3 bg-light rounded">
+                <div className="d-flex justify-content-between align-items-center p-3 rounded" style={{ backgroundColor: colors.background }}>
                   <div>
-                    <h6 className="mb-1 fw-bold">Password</h6>
-                    <p className="text-muted mb-0 small">Update your password to keep your account secure</p>
+                    <h6 className="mb-1 fw-bold" style={{ color: colors.text }}>Password</h6>
+                    <p className="text-muted mb-0 small" style={{ color: colors.textMuted }}>Update your password to keep your account secure</p>
                   </div>
                   <Button 
                     variant="outline-primary" 
@@ -243,23 +259,24 @@ const Profile = () => {
         onHide={() => setShowModal(false)} 
         centered
         className="profile-modal"
+        contentClassName={colors.isDarkMode ? 'bg-dark text-light' : ''}
       >
-        <Modal.Header closeButton className="border-0 pb-0">
-          <Modal.Title className="fw-bold">
+        <Modal.Header closeButton className="border-0 pb-0" style={{ backgroundColor: colors.cardBackground, color: colors.text }}>
+          <Modal.Title className="fw-bold" style={{ color: colors.text }}>
             <i className="bi bi-shield-lock me-2 text-primary"></i>
             Change Password
           </Modal.Title>
         </Modal.Header>
         <Form onSubmit={handlePasswordChange}>
-          <Modal.Body className="px-4 pb-4">
-            <p className="text-muted small mb-4">
+          <Modal.Body className="px-4 pb-4" style={{ backgroundColor: colors.cardBackground }}>
+            <p className="text-muted small mb-4" style={{ color: colors.textMuted }}>
               Please enter your current password and choose a new secure password.
             </p>
             
             <Form.Group className="mb-3">
-              <Form.Label className="fw-500 small">Current Password</Form.Label>
+              <Form.Label className="fw-500 small" style={{ color: colors.text }}>Current Password</Form.Label>
               <InputGroup>
-                <InputGroup.Text className="bg-white">
+                <InputGroup.Text style={{ backgroundColor: colors.cardBackground, borderColor: colors.border, color: colors.text }}>
                   <i className="bi bi-lock"></i>
                 </InputGroup.Text>
                 <Form.Control 
@@ -268,16 +285,17 @@ const Profile = () => {
                   placeholder="Enter current password"
                   onChange={(e) => setPwdData({...pwdData, oldPassword: e.target.value})}
                   value={pwdData.oldPassword}
+                  style={{ backgroundColor: colors.cardBackground, color: colors.text, borderColor: colors.border }}
                 />
               </InputGroup>
             </Form.Group>
 
-            <div className="border-top my-4"></div>
+            <div className="border-top my-4" style={{ borderColor: colors.border }}></div>
 
             <Form.Group className="mb-3">
-              <Form.Label className="fw-500 small">New Password</Form.Label>
+              <Form.Label className="fw-500 small" style={{ color: colors.text }}>New Password</Form.Label>
               <InputGroup>
-                <InputGroup.Text className="bg-white">
+                <InputGroup.Text style={{ backgroundColor: colors.cardBackground, borderColor: colors.border, color: colors.text }}>
                   <i className="bi bi-key"></i>
                 </InputGroup.Text>
                 <Form.Control 
@@ -286,14 +304,15 @@ const Profile = () => {
                   placeholder="Enter new password"
                   onChange={(e) => setPwdData({...pwdData, newPassword: e.target.value})}
                   value={pwdData.newPassword}
+                  style={{ backgroundColor: colors.cardBackground, color: colors.text, borderColor: colors.border }}
                 />
               </InputGroup>
             </Form.Group>
 
             <Form.Group className="mb-3">
-              <Form.Label className="fw-500 small">Confirm New Password</Form.Label>
+              <Form.Label className="fw-500 small" style={{ color: colors.text }}>Confirm New Password</Form.Label>
               <InputGroup>
-                <InputGroup.Text className="bg-white">
+                <InputGroup.Text style={{ backgroundColor: colors.cardBackground, borderColor: colors.border, color: colors.text }}>
                   <i className="bi bi-check-circle"></i>
                 </InputGroup.Text>
                 <Form.Control 
@@ -302,11 +321,12 @@ const Profile = () => {
                   placeholder="Confirm new password"
                   onChange={(e) => setPwdData({...pwdData, confirmPassword: e.target.value})}
                   value={pwdData.confirmPassword}
+                  style={{ backgroundColor: colors.cardBackground, color: colors.text, borderColor: colors.border }}
                 />
               </InputGroup>
             </Form.Group>
           </Modal.Body>
-          <Modal.Footer className="border-0 px-4 pb-4 pt-0">
+          <Modal.Footer className="border-0 px-4 pb-4 pt-0" style={{ backgroundColor: colors.cardBackground }}>
             <Button 
               variant="outline-secondary" 
               onClick={() => {
